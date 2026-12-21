@@ -49,3 +49,21 @@ dist/
 temp/
 logs/
 reports/
+
+# Context, Notes & Tooling State
+_notes/
+.ps_local_history
+researcher/
+.agents/statusline-*.json
+scratch/
+cache/
+References/
+Reports/
+
+# Large Non-Mod Data / Media Dumps (keep *.png for Vintage Story textures)
+*.csv
+*.xlsx
+*.xls
+*.mp4
+*.mkv
+*.avi
