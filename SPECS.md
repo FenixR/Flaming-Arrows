@@ -5,7 +5,7 @@
 - **C# Namespace:** `FlamingArrow`
 - **Target Game Version:** Vintage Story `1.22.7` (`stable122`, `.NET 10.0` / `net10.0`) with `1.23.0`-ready portability
 - **Selected Approach:** **Approach A** — Custom `EntityFlamingArrow` + `flamingarrow:arrow-*` Items + 1 Minimal Harmony Hook
-- **Status:** Draft awaiting user approval
+- **Status:** In revision
 
 ---
 
@@ -31,27 +31,27 @@ The following are explicitly **OUT OF SCOPE** and MUST NOT be implemented:
 
 ## 3. Glossary
 
-| Term | Definition |
-| :--- | :--- |
-| **Wrapped Arrow** | An unlit arrow crafted with a fuel wrap: `flamingarrow:arrow-{fuel}-unlit-{material}`. Stacks to `64`. |
-| **Lit Arrow** | An ignited arrow item (`flamingarrow:arrow-{fuel}-lit-{material}`, `maxstacksize: 1`) or lit projectile entity (`EntityFlamingArrow`). |
-| **Fuel Tier (`{fuel}`)** | One of `straw`, `linen`, or `resin`. Controls crafting recipe, burn duration, light intensity, and enemy fire DoT. |
-| **Burn Duration** | In-game hours elapsed on `IWorldAccessor.Calendar.TotalHours` before a lit arrow exhausts its fuel. Anchored to vanilla `torch-basic-lit` (`48` in-game hours). |
-| **Charred Stub** | `flamingarrow:charredarrow-{material}` — the non-despawning burned-out arrowhead entity left embedded in a surface after fuel expires. |
-| **Ignition Source** | Any block implementing `IIgnitable` that returns `Ignitable` / `IgniteNow` (lit torch, open fire, burning firepit/forge), or an offhand lit torch / `has-open-fire` item. |
-| **Extinguish** | Transitioning a lit arrow (in hand, in flight, or stuck) back to `unlit` due to water or heavy rain, stopping light, particles, and burn countdown. |
-| **Permanent Marker** | A charred stub entity with no `despawn` behavior so it remains embedded in caves/surfaces indefinitely until collected by a player. |
+| Term                     | Definition                                                                                                                                                                                                                       |
+| :----------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Wrapped Arrow**        | An unlit arrow crafted with a fuel wrap: `flamingarrow:arrow-{fuel}-unlit-{material}`. Stacks to `64`.                                                                                                                           |
+| **Lit Arrow**            | An ignited arrow item (`flamingarrow:arrow-{fuel}-lit-{material}`, `maxstacksize: 1`) or lit projectile entity (`EntityFlamingArrow`).                                                                                           |
+| **Fuel Tier (`{fuel}`)** | One of `straw`, `linen`, or `resin`. Controls crafting recipe, burn duration, light intensity, and enemy fire DoT.                                                                                                               |
+| **Burn Duration**        | In-game hours elapsed on `IWorldAccessor.Calendar.TotalHours` before a lit arrow exhausts its fuel. Anchored to vanilla `torch-basic-lit` (`48` in-game hours).                                                                  |
+| **Charred Stub**         | `flamingarrow:charredarrow-{material}` — the non-despawning burned-out arrowhead entity left embedded in a surface after fuel expires.                                                                                           |
+| **Ignition Source**      | Any block implementing `IIgnitable` that returns `Ignitable` / `IgniteNow` (lit torch, open fire, burning firepit/forge), or an offhand lit torch / `has-open-fire` item.                                                        |
+| **Extinguish**           | Transitioning a lit arrow (in hand, in flight, or stuck) back to `unlit` due to water or heavy rain, stopping light, particles, and burn countdown.                                                                              |
+| **Permanent Marker**     | A charred stub entity with no `despawn` behavior so it remains embedded in caves/surfaces indefinitely until collected by a player.                                                                                              |
 | **1.23-Ready Isolation** | Strict separation of client-only (`Vintagestory.API.Client`, `Cairo`, `OpenTK`) types into a client-only `ModSystem` (`ShouldLoad(EnumAppSide.Client)`), explicit `<domain>:` asset codes, and `tags: ["arrow"]` on arrow items. |
 
 ---
 
 ## 4. Architectural Approaches Considered & Selected Decision
 
-| Approach | Summary | Trade-offs | Decision |
-| :--- | :--- | :--- | :--- |
-| **A (Selected)** | `flamingarrow:arrow-*` items + `EntityFlamingArrow : EntityProjectile` + `EntityCharredArrow : EntityProjectile` + 1 Harmony postfix on `ItemBow.OnHeldInteractStep`. | Native `ItemBow` firing via `arrow-*` prefix (plus `tags: ["arrow"]` for 1.23), exact-angle entity sticking, and live mid-draw ignition cue (particles/sound) with only a 1-method Harmony surface. | **Selected** |
-| **B — Zero-Harmony** | Same items and entities as A, but auto-ignition checks offhand torch / nearby fire only inside `EntityFlamingArrow.PreInitialize()` on bow release. | Zero Harmony maintenance across game updates, but no visual/audio ignition cue while drawing an unlit arrow. | Rejected (worse UX) |
-| **C — Hybrid Entity → Block** | Converts stuck arrows into an attachable `BlockFlamingArrow` using `BlockEntityTransient` for burnout and block light. | Native block light, but snaps arrows to cardinal block faces and fails on non-replaceable blocks (slabs, stairs, fences, tall grass). | Rejected (breaks exact sticking) |
+| Approach                      | Summary                                                                                                                                                               | Trade-offs                                                                                                                                                                                          | Decision                         |
+| :---------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------- |
+| **A (Selected)**              | `flamingarrow:arrow-*` items + `EntityFlamingArrow : EntityProjectile` + `EntityCharredArrow : EntityProjectile` + 1 Harmony postfix on `ItemBow.OnHeldInteractStep`. | Native `ItemBow` firing via `arrow-*` prefix (plus `tags: ["arrow"]` for 1.23), exact-angle entity sticking, and live mid-draw ignition cue (particles/sound) with only a 1-method Harmony surface. | **Selected**                     |
+| **B — Zero-Harmony**          | Same items and entities as A, but auto-ignition checks offhand torch / nearby fire only inside `EntityFlamingArrow.PreInitialize()` on bow release.                   | Zero Harmony maintenance across game updates, but no visual/audio ignition cue while drawing an unlit arrow.                                                                                        | Rejected (worse UX)              |
+| **C — Hybrid Entity → Block** | Converts stuck arrows into an attachable `BlockFlamingArrow` using `BlockEntityTransient` for burnout and block light.                                                | Native block light, but snaps arrows to cardinal block faces and fails on non-replaceable blocks (slabs, stairs, fences, tall grass).                                                               | Rejected (breaks exact sticking) |
 
 ---
 
@@ -64,18 +64,18 @@ Only the 10 vanilla metal + flint arrow materials are supported:
 
 Base `damageByType` and `breakChanceOnImpactByType` values match `survival:itemtypes/tool/arrow.json`:
 
-| Material | Bonus Damage | Break Chance on Impact |
-| :--- | ---: | ---: |
-| `flint` | `-0.5` | `0.25` |
-| `copper` | `0` | `0.15` |
-| `tinbronze` | `1` | `0.125` |
-| `bismuthbronze` | `1` | `0.125` |
-| `blackbronze` | `1.5` | `0.1` |
-| `gold` | `1` | `0.15` |
-| `silver` | `1` | `0.15` |
-| `iron` | `2` | `0.1` |
-| `meteoriciron` | `2.25` | `0.1` |
-| `steel` | `2.5` | `0.07` |
+| Material        | Bonus Damage | Break Chance on Impact |
+| :-------------- | -----------: | ---------------------: |
+| `flint`         |       `-0.5` |                 `0.25` |
+| `copper`        |          `0` |                 `0.15` |
+| `tinbronze`     |          `1` |                `0.125` |
+| `bismuthbronze` |          `1` |                `0.125` |
+| `blackbronze`   |        `1.5` |                  `0.1` |
+| `gold`          |          `1` |                 `0.15` |
+| `silver`        |          `1` |                 `0.15` |
+| `iron`          |          `2` |                  `0.1` |
+| `meteoriciron`  |       `2.25` |                  `0.1` |
+| `steel`         |        `2.5` |                 `0.07` |
 
 - **EARS-01.1:** `WHEN` registering arrow items and entities, `the system SHALL` generate variants exclusively for the 10 materials in `BR-01` and preserve each material's vanilla `damage` and `breakChanceOnImpact`.
 
@@ -83,11 +83,11 @@ Base `damageByType` and `breakChanceOnImpactByType` values match `survival:itemt
 
 Three fuel wraps are craftable on the grid using vanilla ingredients:
 
-| Fuel Tier | Recipe Type | Ingredients | Output |
-| :--- | :--- | :--- | :--- |
-| `straw` | Shapeless | `1 × game:arrow-{material}` + `1 × game:drygrass` | `1 × flamingarrow:arrow-straw-unlit-{material}` |
-| `linen` | Shapeless | `4 × game:arrow-{material}` + `1 × game:cloth-*` + `1 × game:fat` | `4 × flamingarrow:arrow-linen-unlit-{material}` |
-| `resin` | Shapeless | `1 × game:arrow-{material}` + `1 × game:resin` | `1 × flamingarrow:arrow-resin-unlit-{material}` |
+| Fuel Tier | Recipe Type | Ingredients                                                       | Output                                          |
+| :-------- | :---------- | :---------------------------------------------------------------- | :---------------------------------------------- |
+| `straw`   | Shapeless   | `1 × game:arrow-{material}` + `1 × game:drygrass`                 | `1 × flamingarrow:arrow-straw-unlit-{material}` |
+| `linen`   | Shapeless   | `4 × game:arrow-{material}` + `1 × game:cloth-*` + `1 × game:fat` | `4 × flamingarrow:arrow-linen-unlit-{material}` |
+| `resin`   | Shapeless   | `1 × game:arrow-{material}` + `1 × game:resin`                    | `1 × flamingarrow:arrow-resin-unlit-{material}` |
 
 *(Note: For `linen`, each recipe binds `{material}` via `allowedVariants` across the 10 supported materials so all 4 input arrows must share the same material.)*
 
@@ -100,10 +100,10 @@ Three fuel wraps are craftable on the grid using vanilla ingredients:
 Default burn durations are anchored to vanilla `survival:blocktypes/wood/torch.json` (`torch-basic-lit`: `48` in-game hours, `lightHsv: [4, 4, 14]`):
 
 | Fuel Tier | Burn Duration (In-Game Hours) | Scale vs Torch | `LightHsv` `[H, S, V]` | Enemy Fire DoT Duration | Enemy Fire DoT DPS |
-| :--- | ---: | :--- | :--- | ---: | ---: |
-| `straw` | `24.0` | `0.5×` | `[4, 4, 12]` | `4.0 s` | `1.0` |
-| `linen` | `48.0` | `1.0×` | `[4, 4, 14]` | `8.0 s` | `1.5` |
-| `resin` | `96.0` | `2.0×` | `[4, 4, 15]` | `14.0 s` | `2.25` |
+| :-------- | ----------------------------: | :------------- | :--------------------- | ----------------------: | -----------------: |
+| `straw`   |                        `24.0` | `0.5×`         | `[4, 4, 12]`           |                 `4.0 s` |              `1.0` |
+| `linen`   |                        `48.0` | `1.0×`         | `[4, 4, 14]`           |                 `8.0 s` |              `1.5` |
+| `resin`   |                        `96.0` | `2.0×`         | `[4, 4, 15]`           |                `14.0 s` |             `2.25` |
 
 All balancing values live in `ModConfig/flamingarrow.json` (loaded server-side, created with defaults if missing, clamped to safe bounds on load):
 - `Fuels.{straw,linen,resin}`: `BurnHours` (`> 0.05`), `LightHsv` (`byte[3]`, `V` in `1..31`), `HeldLightHsv` (`byte[3]`, `V` in `0..31`; defaults `[4, 4, 8]`, `[4, 4, 10]`, `[4, 4, 11]` so held lit arrows emit dimmer light than torches), `DotDurationSeconds` (`>= 0`), `DotDamagePerSecond` (`>= 0`).
