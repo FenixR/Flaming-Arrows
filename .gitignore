@@ -1,0 +1,51 @@
+# OS / System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Credentials & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+certs/
+config_admin.json
+*.pfx
+*.p12
+*.p8
+*.crt
+*.csr
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.sqlite
+*.sqlite3
+*.db
+.dev
+.dev.*
+
+# IDEs, Editors & Local Tooling
+.serena/
+.claude/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Build & Mod Output
+bin/
+obj/
+publish/
+Releases/
+dist/
+*.zip
+
+# Workspace Temp / Logs / Reports
+temp/
+logs/
+reports/
