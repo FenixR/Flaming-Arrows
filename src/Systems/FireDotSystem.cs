@@ -29,7 +29,12 @@ public sealed class FireDotSystem
         }
 
         FuelConfig fuelCfg = _config.GetFuel(fuel);
-        if (fuelCfg.DotDurationSeconds <= 0.0 && fuelCfg.DotDamagePerSecond <= 0f)
+        if (fuelCfg.DotDurationSeconds <= 0.0 || fuelCfg.DotDamagePerSecond <= 0f)
+        {
+            return;
+        }
+
+        if (target.Swimming || ItemFlamingArrow.IsInNonLavaLiquid(_sapi.World.BlockAccessor, target.Pos.AsBlockPos))
         {
             return;
         }
@@ -40,6 +45,11 @@ public sealed class FireDotSystem
         {
             target.IsOnFire = true;
             target.OnFireBeginTotalMs = target.World.ElapsedMilliseconds;
+            target.WatchedAttributes.RemoveAttribute("flamingarrowSubFire");
+        }
+        else
+        {
+            target.WatchedAttributes.SetBool("flamingarrowSubFire", true);
         }
     }
 
@@ -63,7 +73,7 @@ public sealed class FireDotSystem
         return (true, inWater);
     }
 
-    private void ApplyTick(long entityId, float bonusDps, bool useVanillaFire, bool clearVanillaFire, long? causeEntityId)
+    private void ApplyTick(long entityId, float bonusDamage, bool useVanillaFire, bool clearVanillaFire, long? causeEntityId)
     {
         Entity? entity = _sapi.World.GetEntityById(entityId);
         if (entity == null)
@@ -76,6 +86,10 @@ public sealed class FireDotSystem
             if (entity.IsOnFire)
             {
                 entity.IsOnFire = false;
+            }
+            if (entity.WatchedAttributes.GetBool("flamingarrowSubFire"))
+            {
+                entity.WatchedAttributes.RemoveAttribute("flamingarrowSubFire");
             }
             return;
         }
@@ -91,18 +105,28 @@ public sealed class FireDotSystem
             {
                 entity.IsOnFire = true;
             }
+            if (entity.WatchedAttributes.GetBool("flamingarrowSubFire"))
+            {
+                entity.WatchedAttributes.RemoveAttribute("flamingarrowSubFire");
+            }
             entity.OnFireBeginTotalMs = entity.World.ElapsedMilliseconds;
         }
+        else if (bonusDamage > 0f && !entity.WatchedAttributes.GetBool("flamingarrowSubFire"))
+        {
+            entity.WatchedAttributes.SetBool("flamingarrowSubFire", true);
+        }
 
-        if (bonusDps > 0f)
+        if (bonusDamage > 0f)
         {
             Entity? cause = causeEntityId.HasValue ? _sapi.World.GetEntityById(causeEntityId.Value) : null;
             entity.ReceiveDamage(new DamageSource
             {
                 Source = EnumDamageSource.Internal,
                 Type = EnumDamageType.Fire,
-                SourceEntity = cause
-            }, bonusDps * 0.5f);
+                SourceEntity = cause,
+                CauseEntity = cause,
+                IgnoreInvFrames = true
+            }, bonusDamage);
         }
     }
 }
