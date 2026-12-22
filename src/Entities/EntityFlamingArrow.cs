@@ -170,9 +170,21 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
         {
             WatchedAttributes.RegisterModifiedListener("isLit", SyncLightHsv);
         }
-        else if (ShouldTransitionToCharred(IsLit, World.Calendar.TotalHours, BurnEndTotalHours))
+        else
         {
-            TransitionToCharredStub();
+            if (FiredBy == null)
+            {
+                long firedById = WatchedAttributes.GetLong("firedBy", 0L);
+                if (firedById != 0L)
+                {
+                    FiredBy = api.World.GetEntityById(firedById);
+                }
+            }
+
+            if (ShouldTransitionToCharred(IsLit, World.Calendar.TotalHours, BurnEndTotalHours))
+            {
+                TransitionToCharredStub();
+            }
         }
     }
 
@@ -320,7 +332,7 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
         IIgnitable? ignitable = hitBlock.GetInterface<IIgnitable>(World, hitPos);
         IPlayer? shooter = (FiredBy as EntityPlayer)?.Player;
 
-        bool hasUseClaim = shooter == null || World.Claims.TryAccess(shooter, hitPos, EnumBlockAccessFlags.Use);
+        bool hasUseClaim = shooter != null && World.Claims.TryAccess(shooter, hitPos, EnumBlockAccessFlags.Use);
         bool allowFireSpread = World.Config.GetBool("allowFireSpread", true);
         bool isCombustible = hitBlock.CombustibleProps != null && hitBlock.CombustibleProps.BurnDuration > 0f;
 
@@ -331,9 +343,9 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
             airPos = hitPos.AddCopy(BlockFacing.FromVector(dir.X, dir.Y, dir.Z)?.Opposite ?? BlockFacing.UP);
         }
 
-        bool hasBuildClaim = shooter == null || (
-            World.Claims.TryAccess(shooter, hitPos, EnumBlockAccessFlags.BuildOrBreak)
-            && World.Claims.TryAccess(shooter, airPos, EnumBlockAccessFlags.BuildOrBreak));
+        bool hasBuildClaim = shooter != null
+            && World.Claims.TryAccess(shooter, hitPos, EnumBlockAccessFlags.BuildOrBreak)
+            && World.Claims.TryAccess(shooter, airPos, EnumBlockAccessFlags.BuildOrBreak);
 
         BlockIgnitionAction action = SelectBlockIgnitionAction(
             cfg.AllowIgnitableBlockLighting,

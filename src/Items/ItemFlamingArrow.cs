@@ -243,22 +243,43 @@ public class ItemFlamingArrow : ItemArrow
 
     public override void OnHeldIdle(ItemSlot slot, EntityAgent byEntity)
     {
-        if (IsLitVariant && api.World.Side == EnumAppSide.Server && slot.Itemstack != null && ShouldExtinguishEntity(api.World, byEntity))
+        if (!IsLitVariant || api.World.Side != EnumAppSide.Server || slot.Itemstack == null)
+        {
+            return;
+        }
+
+        if (ShouldExtinguishEntity(api.World, byEntity))
         {
             api.World.PlaySoundAt(new AssetLocation("sounds/effect/extinguish"), byEntity.Pos.X, byEntity.Pos.InternalY + 0.75, byEntity.Pos.Z, null, randomizePitch: false, 16f);
             int stackSize = slot.Itemstack.StackSize;
             slot.Itemstack = CreateUnlitStack(api.World, FuelKey, MaterialKey, stackSize);
             slot.MarkDirty();
+            return;
         }
+
+        UpdateAndGetTransitionStates(api.World, slot);
     }
 
     public override void OnGroundIdle(EntityItem entityItem)
     {
-        if (IsLitVariant && api.World.Side == EnumAppSide.Server && ShouldExtinguishEntity(api.World, entityItem))
+        if (!IsLitVariant || api.World.Side != EnumAppSide.Server || entityItem.Itemstack == null)
+        {
+            return;
+        }
+
+        if (ShouldExtinguishEntity(api.World, entityItem))
         {
             api.World.PlaySoundAt(new AssetLocation("sounds/effect/extinguish"), entityItem, null, randomizePitch: false, 16f);
             int stackSize = entityItem.Itemstack.StackSize;
             entityItem.Itemstack = CreateUnlitStack(api.World, FuelKey, MaterialKey, stackSize);
+            return;
+        }
+
+        var dummy = new DummySlot(entityItem.Itemstack);
+        UpdateAndGetTransitionStates(api.World, dummy);
+        if (dummy.Itemstack != entityItem.Itemstack)
+        {
+            entityItem.Itemstack = dummy.Itemstack;
         }
     }
 
@@ -285,8 +306,9 @@ public class ItemFlamingArrow : ItemArrow
 
     public static bool ShouldExtinguishEntity(IWorldAccessor world, Entity entity)
     {
-        bool inWater = entity.Swimming || IsInNonLavaLiquid(world.BlockAccessor, entity.Pos.AsBlockPos);
-        int rainHeight = world.BlockAccessor.GetRainMapHeightAt((int)entity.Pos.X, (int)entity.Pos.Z);
+        BlockPos pos = entity.Pos.AsBlockPos;
+        bool inWater = entity.Swimming || IsInNonLavaLiquid(world.BlockAccessor, pos);
+        int rainHeight = world.BlockAccessor.GetRainMapHeightAt(pos.X, pos.Z);
         bool skyExposed = entity.Pos.Y >= rainHeight;
         float precipitation = skyExposed ? GetRainPrecipitation(world, entity.Pos.XYZ) : 0f;
 

@@ -68,8 +68,9 @@ public sealed class FireDotTracker
 
             bool useVanillaFire = entry.TotalDps >= VanillaIsOnFireDps;
             float bonusDps = useVanillaFire ? Math.Max(0f, entry.TotalDps - VanillaIsOnFireDps) : entry.TotalDps;
+            float effectiveDt = (float)Math.Min(Math.Max(0f, dtSeconds), entry.RemainingSeconds);
 
-            applyTick(entityId, bonusDps, useVanillaFire, false, entry.CauseEntityId);
+            applyTick(entityId, bonusDps * effectiveDt, useVanillaFire, false, entry.CauseEntityId);
 
             entry.RemainingSeconds -= dtSeconds;
             if (entry.RemainingSeconds <= 0.0)

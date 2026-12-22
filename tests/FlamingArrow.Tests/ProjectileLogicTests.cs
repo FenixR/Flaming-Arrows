@@ -65,4 +65,21 @@ public class ProjectileLogicTests
 
         Assert.Equal(expected, action);
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SelectBlockIgnitionAction_DeniesWhenClaimsFalse(bool isIgnitableBlock)
+    {
+        var action = EntityFlamingArrow.SelectBlockIgnitionAction(
+            allowIgnitableLighting: true,
+            isIgnitableBlock: isIgnitableBlock,
+            hasUseClaim: false,
+            allowBlockIgnition: true,
+            isCombustible: true,
+            allowFireSpread: true,
+            hasBuildClaim: false);
+
+        Assert.Equal(BlockIgnitionAction.None, action);
+    }
 }
