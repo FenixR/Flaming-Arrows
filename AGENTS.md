@@ -1,30 +1,33 @@
 # FlamingArrow — Project Instructions
 
 ## Identity & Scope
-- **Mod Name:** Flaming Arrow | **Mod ID:** `flamingarrow` | **Namespace:** `FlamingArrow`
-- **Architecture:** Approach A (`flamingarrow:arrow-*` items, `EntityFlamingArrow`, `EntityCharredArrow`, 1 Harmony postfix on `ItemBow.OnHeldInteractStep`).
-- **Single Source of Truth:** [SPECS.md](SPECS.md) | **Implementation Plan:** [docs/superpowers/plans/2026-12-21-flaming-arrow.md](docs/superpowers/plans/2026-12-21-flaming-arrow.md)
+- **Mod Name:** Flaming Arrow | **Mod ID:** `flamingarrow` | **Namespace:** `FlamingArrow` | **Release:** `v1.0.0` (tagged on `main`)
+- **Architecture:** Approach A (`flamingarrow:arrow-*` items, `EntityFlamingArrow`, `EntityCharredArrow`, `EntityBehaviorEmbeddedArrowheads`, 1 Harmony postfix on `ItemBow.OnHeldInteractStep`).
+- **Single Source of Truth:** [SPECS.md](SPECS.md) (`Status: Approved`) | **Implementation Plan:** [docs/superpowers/plans/2026-12-21-flaming-arrow.md](docs/superpowers/plans/2026-12-21-flaming-arrow.md)
 
 ## Tech Stack & Paths
 - **Target:** Vintage Story `1.22.7` (`stable122`, `L:\Vintage Story\Vintagestory1.22`), `.NET 10.0` (`net10.0`), `0Harmony`, `xUnit`.
-- **Portability Target:** `1.23.0`-ready (`pre123`, `L:\Vintage Story\VintagestoryPre1.23.0`).
-- **Planned Layout:** `src/` (C# mod), `assets/flamingarrow/` (JSON/shapes/lang), `tests/FlamingArrow.Tests/` (pure-logic & asset-contract tests).
+- **Portability:** `1.23.0-pre.3` (`pre123`, `L:\Vintage Story\VintagestoryPre1.23.0`) verified clean (`vs_validate_mod` + `vs_run_smoke_test`).
+- **Layout:** `src/` (`Config/`, `Domain/`, `Items/`, `Entities/`, `Systems/`), `assets/flamingarrow/` (`itemtypes/`, `entities/`, `shapes/`, `recipes/`, `lang/`), `tests/FlamingArrow.Tests/` (69 tests).
+- **Discovery Tools:** Repowise (`.repowise/`) & Graphify (`graphify-out/graph.json`) initialized with git hooks.
 
 ## Project Gotchas & Invariants
-- **DLL References:** All Vintage Story / Harmony `<Reference>` entries in `FlamingArrow.csproj` MUST set `<Private>false</Private>`.
-- **1.23 Side Isolation (`BR-05`):** ZERO `Vintagestory.API.Client`, `Cairo`, or `OpenTK` references in `FlamingArrowModSystem` or any server-reachable universal type. Put client particles/visuals only in `FlamingArrowClientModSystem` (`ShouldLoad(EnumAppSide.Client)`).
+- **DLL References:** All Vintage Story / Harmony / Newtonsoft `<Reference>` entries in [FlamingArrow.csproj](FlamingArrow.csproj) MUST set `<Private>false</Private>`.
+- **1.23 Side Isolation (`BR-05`):** ZERO `Vintagestory.API.Client`, `Cairo`, or `OpenTK` references in `FlamingArrowModSystem` or any server-reachable universal type. Put client particles/visuals only in `FlamingArrowClientModSystem` (`ShouldLoad(EnumAppSide.Client)`), and keep `Dispose()` free of client-only types.
 - **Explicit Domains & Tags:** Prefix all cross-domain asset codes with `game:` or `flamingarrow:`. Arrow item codes MUST start with `arrow-` (`1.22.7` `ItemBow.GetNextArrow`) AND declare `tags: ["arrow"]` (`1.23`).
-- **Harmony Cleanup:** `Dispose()` MUST call `harmony?.UnpatchAll(Mod.Info.ModID)` — never parameterless `UnpatchAll()`.
-- **No `despawn` on Mod Projectiles:** Never attach `despawn` behavior to `charredarrow.json` (permanent marker) or `flamingarrow.json` (C#-managed 600s despawn only when extinguished).
-- **World Protections:** Always check `world.Claims.TryAccess` and `World.Config.GetBool("allowFireSpread", true)` before igniting blocks or `IIgnitable`s.
-- **Total Fire DPS:** Vanilla `Entity.IsOnFire` deals `0.5` DPS for `12s`. `FireDotSystem` treats configured DPS (`1.0`/`1.5`/`2.25`) as **total** fire DPS and refreshes `IsOnFire` past 12s for `resin` (`14s`).
+- **Harmony Patching & Cleanup:** Patch only `ItemBow.OnHeldInteractStep` explicitly (never `PatchAll(assembly)`), and `Dispose()` MUST call `_harmony?.UnpatchAll(modId)`.
+- **No `despawn` on Mod Projectiles:** Never attach `despawn` behavior to `charredarrow.json` (permanent half-shaft marker) or `flamingarrow.json` (C#-managed 600s despawn only when extinguished).
+- **Lit Item Visuals & Particles:** `*-lit-*` items use glowing `flamingarrow-lit-*` shapes (`glow: 255`) and client-ticked flame/smoke particles when held or dropped; `HeldLightHsv` never counts as an open-fire ignition source.
+- **Mob Sticking & Loot Pool:** Hit arrows embed into mobs (`Collectible = false`) and register `game:arrowhead-{material}` via `EntityBehaviorEmbeddedArrowheads` (`IHarvestableDrops` + `OnEntityDeath` fallback).
+- **World Protections & Ignition:** Require non-null player claims (`world.Claims.TryAccess`) and `World.Config.GetBool("allowFireSpread", true)`; check `GetCombustibleProperties` + `ICombustible` and allow `game:fire` on air or `Replaceable >= 6000` plants.
+- **Config Sync & Total Fire DPS:** Server publishes `flamingarrow.json` to `World.Config` (`flamingarrow.config`) for clients. `FireDotSystem` treats configured DPS (`1.0`/`1.5`/`2.25`) as **total** fire DPS and refreshes `IsOnFire` past 12s for `resin` (`14s`).
 - **No Guessing Vanilla Assets/APIs:** Inspect live assets/APIs with `vsmodtoolkit` (`vs_search_assets`, `vs_read_asset`, `vs_search_api`, `vs_decompile_type`).
 
 ## Verification Commands
 - `dotnet test tests/FlamingArrow.Tests/FlamingArrow.Tests.csproj`
-- `dotnet build FlamingArrow.csproj`
-- `vs_validate_mod` (`version: "stable122"`, `buildCode: true`)
-- `vs_run_smoke_test` (`version: "stable122"`, `mode: "server"`, `buildCode: true`)
+- `dotnet build FlamingArrow.csproj -c Release`
+- `vs_validate_mod` (`version: "stable122"` / `"pre123"`, `buildCode: true`)
+- `vs_run_smoke_test` (`version: "stable122"` / `"pre123"`, `mode: "server"`, `buildCode: true`)
 
 ## Serena Memories
-- `project_overview`, `design_requirements`, `architecture_decisions`
+- `core`, `tech_stack`, `suggested_commands`, `conventions`, `task_completion`, `project_overview`, `design_requirements`, `architecture_decisions`
