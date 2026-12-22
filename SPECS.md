@@ -5,7 +5,7 @@
 - **C# Namespace:** `FlamingArrow`
 - **Target Game Version:** Vintage Story `1.22.7` (`stable122`, `.NET 10.0` / `net10.0`) with `1.23.0`-ready portability
 - **Selected Approach:** **Approach A** — Custom `EntityFlamingArrow` + `flamingarrow:arrow-*` Items + 1 Minimal Harmony Hook
-- **Status:** In revision
+- **Status:** Approved
 
 ---
 
