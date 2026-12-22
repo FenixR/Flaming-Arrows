@@ -147,7 +147,7 @@ Lit arrow items (`maxstacksize: 1`) use vanilla `TransitionableProperties` (`Typ
 - `attributes.arrowEntityCode` maps each item to `flamingarrow:flamingarrow-{fuel}-{material}`.
 - **EARS-07.1:** `WHEN` fired from any vanilla bow, `EntityFlamingArrow` `SHALL` inherit vanilla arrow gravity (`0.75`), air drag (`0.25`), piercing damage, and `breakChanceOnImpact`.
 - **EARS-07.2:** `WHILE` `isLit == true`, `EntityFlamingArrow` `SHALL` set `LightHsv` to the fuel tier's configured `LightHsv` `[H, S, V]` and spawn client-side fire/smoke/ember particles each tick.
-- **EARS-07.3:** `WHILE` held in hand or dropped as an `EntityItem`, `flamingarrow:arrow-{fuel}-lit-{material}` `SHALL` return `HeldLightHsv` (`[4, 4, 8]` / `[4, 4, 10]` / `[4, 4, 11]` by default) from `GetLightHsv` (dimmer than a torch) and `SHALL NOT` act as an open-fire source for igniting blocks or offhand bow draws.
+- **EARS-07.3:** `WHILE` held in hand or dropped as an `EntityItem`, `flamingarrow:arrow-{fuel}-lit-{material}` `SHALL` use a glowing lit shape (`flamingarrow-lit-*`), emit client-side flame/smoke particles, return `HeldLightHsv` (`[4, 4, 8]` / `[4, 4, 10]` / `[4, 4, 11]` by default) from `GetLightHsv` (dimmer than a torch), and `SHALL NOT` act as an open-fire source for igniting blocks or offhand bow draws.
 
 ### `BR-08` — Water & Heavy Rain Extinguishing
 
@@ -168,17 +168,17 @@ Extinguish condition:
 ### `BR-10` — Burnout & Charred Black Arrowhead Stub
 
 - **EARS-10.1:** `WHEN` a stuck `EntityFlamingArrow` has `isLit == true` and `Calendar.TotalHours >= burnEndTotalHours`, `the system SHALL` spawn `flamingarrow:charredarrow-{material}` at the exact `Pos` (`XYZ`, `Yaw`, `Pitch`, `Roll`, `Dimension`) with `Stuck = true`, `Collectible = true`, and `ProjectileStack = new ItemStack(game:arrowhead-{material})`, then call `Die()` on the `EntityFlamingArrow`.
-- **EARS-10.2:** `flamingarrow:charredarrow-{material}` `SHALL` render only the charred black arrowhead stub (no shaft or fletching, no light, no particles) and `SHALL NOT` attach `despawn` behavior (remains permanently as a marker until collected).
+- **EARS-10.2:** `flamingarrow:charredarrow-{material}` `SHALL` render the charred black arrowhead and half-shaft stub (no fletching, no light, no particles) and `SHALL NOT` attach `despawn` behavior (remains permanently as a marker until collected).
 - **EARS-10.3:** `WHEN` a player picks up `flamingarrow:charredarrow-{material}`, `OnCollected` `SHALL` return `1 × game:arrowhead-{material}`.
 
 ### `BR-11` — Firepit, Pit Kiln & Flammable World Block Ignition
 
 - **EARS-11.1:** `WHEN` a lit `EntityFlamingArrow` impacts a block on the server (once per collision) AND `config.AllowIgnitableBlockLighting` is true AND the struck block implements `IIgnitable` AND `world.Claims.TryAccess(shooter, hitPos, EnumBlockAccessFlags.Use)` is true, `the system SHALL` test `OnTryIgniteBlock(..., 5f)` and, if `Ignitable` or `IgniteNow`, invoke `OnTryIgniteBlockOver(..., 5f, ref handling)`.
-- **EARS-11.2:** `IF` the struck block was not ignited as an `IIgnitable` AND `config.AllowBlockIgnition` is true AND `World.Config.GetBool("allowFireSpread", true)` is true AND `hitBlock.CombustibleProps?.BurnDuration > 0` AND `world.Claims.TryAccess(shooter, hitPos, BuildOrBreak)` AND `world.Claims.TryAccess(shooter, airPos, BuildOrBreak)` AND `airBlock.BlockId == 0`, `THEN` `the system SHALL` place `game:fire` at `airPos` and call `BEBehaviorBurning.OnFirePlaced(face, shooter?.PlayerUID)`.
+- **EARS-11.2:** `IF` the struck block was not ignited as an `IIgnitable` AND `config.AllowBlockIgnition` is true AND `World.Config.GetBool("allowFireSpread", true)` is true AND (`hitBlock.GetCombustibleProperties(...)?.BurnDuration > 0` or `ICombustible.GetBurnDuration(...) > 0`) AND `world.Claims.TryAccess(shooter, hitPos, BuildOrBreak)` AND `world.Claims.TryAccess(shooter, firePos, BuildOrBreak)` AND `firePos` is air or replaceable (`Replaceable >= 6000`), `THEN` `the system SHALL` place `game:fire` at `firePos` and call `BEBehaviorBurning.OnFirePlaced(firePos, hitPos, shooter.PlayerUID)`.
 
 ### `BR-12` — Enemy Hit & Fuel-Scaled Fire DoT
 
-- **EARS-12.1:** `WHEN` a lit `EntityFlamingArrow` hits a valid target (`CanDealDamage(target) == true`) on the server, `the system SHALL` apply normal piercing damage via `base.ImpactOnEntity(target)` AND (regardless of whether `breakChanceOnImpact` destroys the arrow) ignite the target and register/refresh a `FireDotSystem` entry using the fuel tier's `DotDurationSeconds` and `DotDamagePerSecond`.
+- **EARS-12.1:** `WHEN` a lit `EntityFlamingArrow` hits a valid target (`CanDealDamage(target) == true`) on the server, `the system SHALL` apply normal piercing damage via `base.ImpactOnEntity(target)`, register/refresh a `FireDotSystem` entry using the fuel tier's `DotDurationSeconds` and `DotDamagePerSecond` (regardless of whether `breakChanceOnImpact` destroys the arrow), embed visually into the target if the arrow survives impact (`Collectible = false`, non-recoverable as a full arrow), and record `game:arrowhead-{material}` in the target's harvestable/death loot pool (`EntityBehaviorEmbeddedArrowheads`).
 - **EARS-12.2:** `IF` the target already has an active `FireDotSystem` entry, `THEN` `the system SHALL` set remaining duration to `max(existingRemaining, newDuration)` and DPS to `max(existingDps, newDps)` (never downgrading a stronger burn).
 - **EARS-12.3:** `DotDamagePerSecond` (`1.0` / `1.5` / `2.25`) represents **total** fire DPS. `WHILE` a target has an active `FireDotSystem` entry:
   - `IF` `dps >= 0.5f`, `THEN` `the system SHALL` keep `target.IsOnFire = true` (re-igniting/refreshing `OnFireBeginTotalMs` before vanilla's 12 s timeout for longer burns like `resin`'s 14 s) and apply `max(0, dps - 0.5f)` bonus `EnumDamageType.Fire` DPS every `0.5 s` on top of vanilla `Entity.ApplyFireDamage`'s `0.5` DPS.
