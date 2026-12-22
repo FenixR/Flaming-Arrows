@@ -26,7 +26,7 @@ public class FireDotTrackerTests
 
         Assert.Equal(1, tracker.ActiveCount);
         Assert.True(recordedVanillaFire);
-        Assert.Equal(1.75f, recordedBonus, precision: 3);
+        Assert.Equal(1.75f * 0.5f, recordedBonus, precision: 3);
     }
 
     [Fact]
@@ -44,10 +44,10 @@ public class FireDotTrackerTests
             (id, bonus, vanillaFire, _, _) => ticks[id] = (bonus, vanillaFire));
 
         Assert.True(ticks[10].vanillaFire);
-        Assert.Equal(1.75f, ticks[10].bonus, precision: 3);
+        Assert.Equal(1.75f * 0.5f, ticks[10].bonus, precision: 3);
 
         Assert.False(ticks[11].vanillaFire);
-        Assert.Equal(0.25f, ticks[11].bonus, precision: 3);
+        Assert.Equal(0.25f * 0.5f, ticks[11].bonus, precision: 3);
 
         Assert.False(ticks[12].vanillaFire);
         Assert.Equal(0.0f, ticks[12].bonus, precision: 3);
@@ -72,5 +72,22 @@ public class FireDotTrackerTests
         Assert.Equal(0, tracker.ActiveCount);
         Assert.Contains(1L, cleared);
         Assert.Contains(2L, cleared);
+    }
+
+    [Fact]
+    public void Tick_ScalesBonusDamageByEffectiveDeltaTime()
+    {
+        var tracker = new FireDotTracker();
+        tracker.ApplyOrRefresh(50, durationSeconds: 1.0, totalDps: 2.5f, causeEntityId: 1);
+
+        float damageTick1 = 0f;
+        tracker.Tick(0.75f, _ => (true, false), (_, dmg, _, _, _) => damageTick1 = dmg);
+        Assert.Equal(2.0f * 0.75f, damageTick1, precision: 3);
+
+        // Remaining is 0.25s; a 0.5s tick should only deal 0.25s worth of bonus damage
+        float damageTick2 = 0f;
+        tracker.Tick(0.5f, _ => (true, false), (_, dmg, _, clear, _) => { if (!clear) damageTick2 = dmg; });
+        Assert.Equal(2.0f * 0.25f, damageTick2, precision: 3);
+        Assert.Equal(0, tracker.ActiveCount);
     }
 }

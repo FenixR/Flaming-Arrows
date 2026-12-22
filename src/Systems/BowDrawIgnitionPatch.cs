@@ -56,7 +56,10 @@ public static class BowDrawIgnitionPatch
         if (!slot.Itemstack.TempAttributes.GetBool("flamingarrowIgniteCued"))
         {
             slot.Itemstack.TempAttributes.SetBool("flamingarrowIgniteCued", true);
-            byEntity.World.PlaySoundAt(new AssetLocation("sounds/torch-ignite"), byEntity, null, randomizePitch: false, 12f);
+            if (byEntity.World.Side == EnumAppSide.Server)
+            {
+                byEntity.World.PlaySoundAt(new AssetLocation("sounds/torch-ignite"), byEntity, null, randomizePitch: false, 12f);
+            }
         }
     }
 }
