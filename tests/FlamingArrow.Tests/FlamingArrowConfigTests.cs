@@ -77,4 +77,20 @@ public class FlamingArrowConfigTests
         Assert.Equal(48.0, cfg.GetFuel("linen").BurnHours);
         Assert.Equal(96.0, cfg.GetFuel("resin").BurnHours);
     }
+
+    [Fact]
+    public void ValidateAndClamp_ClampsPositiveInfinity()
+    {
+        var cfg = FlamingArrowConfig.CreateDefault();
+        cfg.AutoLightRadius = float.PositiveInfinity;
+        cfg.GetFuel("straw").BurnHours = double.PositiveInfinity;
+        cfg.GetFuel("straw").DotDamagePerSecond = float.PositiveInfinity;
+
+        cfg.ValidateAndClamp(out var warnings);
+
+        Assert.Equal(0.5f, cfg.AutoLightRadius);
+        Assert.Equal(0.05, cfg.GetFuel("straw").BurnHours);
+        Assert.Equal(0.0f, cfg.GetFuel("straw").DotDamagePerSecond);
+        Assert.Equal(3, warnings.Count);
+    }
 }

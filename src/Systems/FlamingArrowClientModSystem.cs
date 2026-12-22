@@ -2,6 +2,7 @@ using FlamingArrow.Entities;
 using FlamingArrow.Items;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
 using Vintagestory.API.MathTools;
 
 namespace FlamingArrow.Systems;
@@ -9,7 +10,7 @@ namespace FlamingArrow.Systems;
 public sealed class FlamingArrowClientModSystem : ModSystem
 {
     private ICoreAPI? _api;
-    private long _subFireTickListenerId;
+    private long _clientTickListenerId;
 
     public override bool ShouldLoad(EnumAppSide forSide) => forSide == EnumAppSide.Client;
 
@@ -20,15 +21,15 @@ public sealed class FlamingArrowClientModSystem : ModSystem
         ItemFlamingArrow.ClientIgniteStepParticleHook = SpawnIgniteStepParticles;
         EntityFlamingArrow.ClientParticleHook = SpawnEntityFlameParticles;
         BowDrawIgnitionPatch.ClientDrawIgnitionHook = SpawnBowDrawParticles;
-        _subFireTickListenerId = api.Event.RegisterGameTickListener(OnClientSubFireTick, 250);
+        _clientTickListenerId = api.Event.RegisterGameTickListener(OnClientTick, 120);
     }
 
     public override void Dispose()
     {
-        if (_subFireTickListenerId != 0 && _api != null)
+        if (_clientTickListenerId != 0 && _api != null)
         {
-            _api.Event.UnregisterGameTickListener(_subFireTickListenerId);
-            _subFireTickListenerId = 0;
+            _api.Event.UnregisterGameTickListener(_clientTickListenerId);
+            _clientTickListenerId = 0;
         }
         _api = null;
         ItemFlamingArrow.ClientIgniteStepParticleHook = null;
@@ -37,20 +38,62 @@ public sealed class FlamingArrowClientModSystem : ModSystem
         base.Dispose();
     }
 
-    private void OnClientSubFireTick(float dt)
+    private void OnClientTick(float dt)
     {
         if (_api?.World is not IClientWorldAccessor clientWorld)
         {
             return;
         }
 
-        foreach (var entity in clientWorld.LoadedEntities.Values)
+        foreach (Entity? entity in clientWorld.LoadedEntities.Values)
         {
-            if (entity != null && entity.Alive && entity.WatchedAttributes.GetBool("flamingarrowSubFire"))
+            if (entity == null || !entity.Alive)
+            {
+                continue;
+            }
+
+            if (entity.WatchedAttributes.GetBool("flamingarrowSubFire"))
             {
                 Vec3d center = entity.Pos.XYZ.AddCopy(0.0, entity.SelectionBox.Y2 * 0.5, 0.0);
                 SpawnFlameBurst(clientWorld, center, 1);
             }
+
+            if (entity is EntityItem entityItem
+                && entityItem.Itemstack?.Collectible is ItemFlamingArrow groundArrow
+                && groundArrow.IsLitVariant)
+            {
+                SpawnHeldOrGroundFlame(clientWorld, entityItem.Pos.XYZ.AddCopy(0.0, 0.12, 0.0));
+            }
+            else if (entity is EntityPlayer player)
+            {
+                SpawnPlayerHeldArrowParticles(clientWorld, player);
+            }
+        }
+    }
+
+    private static void SpawnPlayerHeldArrowParticles(IClientWorldAccessor world, EntityPlayer player)
+    {
+        bool rightLit = player.RightHandItemSlot?.Itemstack?.Collectible is ItemFlamingArrow ra && ra.IsLitVariant;
+        bool leftLit = player.LeftHandItemSlot?.Itemstack?.Collectible is ItemFlamingArrow la && la.IsLitVariant;
+
+        if (!rightLit && !leftLit)
+        {
+            return;
+        }
+
+        Vec3d eyePos = player.Pos.XYZ.AddCopy(0.0, player.LocalEyePos.Y - 0.18, 0.0);
+        if (rightLit)
+        {
+            Vec3d rightPos = eyePos.AheadCopy(0.55, player.Pos.Pitch, player.Pos.Yaw)
+                .AheadCopy(0.22, 0f, player.Pos.Yaw - GameMath.PIHALF);
+            SpawnHeldOrGroundFlame(world, rightPos);
+        }
+
+        if (leftLit)
+        {
+            Vec3d leftPos = eyePos.AheadCopy(0.55, player.Pos.Pitch, player.Pos.Yaw)
+                .AheadCopy(0.22, 0f, player.Pos.Yaw + GameMath.PIHALF);
+            SpawnHeldOrGroundFlame(world, leftPos);
         }
     }
 
@@ -72,7 +115,7 @@ public sealed class FlamingArrowClientModSystem : ModSystem
             return;
         }
 
-        Vec3d ahead = byEntity.Pos.XYZ.Add(0.0, byEntity.LocalEyePos.Y - 0.15, 0.0)
+        Vec3d ahead = byEntity.Pos.XYZ.AddCopy(0.0, byEntity.LocalEyePos.Y - 0.15, 0.0)
             .Ahead(0.55, byEntity.Pos.Pitch, byEntity.Pos.Yaw);
         SpawnFlameBurst(byEntity.World, ahead, 1);
     }
@@ -85,7 +128,11 @@ public sealed class FlamingArrowClientModSystem : ModSystem
             return;
         }
 
-        Vec3d pos = arrow.Pos.XYZ;
+        SpawnHeldOrGroundFlame(arrow.World, arrow.Pos.XYZ);
+    }
+
+    private static void SpawnHeldOrGroundFlame(IWorldAccessor world, Vec3d pos)
+    {
         var flame = new SimpleParticleProperties(
             1f, 2f,
             ColorUtil.ToRgba(220, 255, 160, 40),
@@ -99,9 +146,9 @@ public sealed class FlamingArrowClientModSystem : ModSystem
             EnumParticleModel.Quad);
         flame.VertexFlags = 128;
         flame.SelfPropelled = true;
-        arrow.World.SpawnParticles(flame);
+        world.SpawnParticles(flame);
 
-        if (rand.NextDouble() < 0.25)
+        if (world.Rand.NextDouble() < 0.3)
         {
             var smoke = new SimpleParticleProperties(
                 1f, 1f,
@@ -114,7 +161,7 @@ public sealed class FlamingArrowClientModSystem : ModSystem
                 -0.02f,
                 0.2f, 0.35f,
                 EnumParticleModel.Quad);
-            arrow.World.SpawnParticles(smoke);
+            world.SpawnParticles(smoke);
         }
     }
 

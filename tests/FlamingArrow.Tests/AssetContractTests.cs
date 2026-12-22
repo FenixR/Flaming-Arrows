@@ -70,9 +70,15 @@ public class AssetContractTests
 
         var textures = (JObject?)item["texturesByType"];
         Assert.NotNull(textures);
-        Assert.NotNull(textures!["*-straw-*-flint"]);
+        Assert.NotNull(textures!["*-lit-flint"]);
+        Assert.NotNull(textures["*-lit-*"]);
+        Assert.NotNull(textures["*-straw-*-flint"]);
         Assert.NotNull(textures["*-linen-*-flint"]);
         Assert.NotNull(textures["*-resin-*-flint"]);
+
+        var shapes = (JObject?)item["shapeByType"];
+        Assert.NotNull(shapes);
+        Assert.NotNull(shapes!["*-lit-*"]);
     }
 
     [Fact]
@@ -80,6 +86,8 @@ public class AssetContractTests
     {
         var flaming = LoadJsonObject(Path.Combine("assets", "flamingarrow", "entities", "nonliving", "projectile", "flamingarrow.json"));
         var charred = LoadJsonObject(Path.Combine("assets", "flamingarrow", "entities", "nonliving", "projectile", "charredarrow.json"));
+        var charredShape = LoadJsonObject(Path.Combine("assets", "flamingarrow", "shapes", "entity", "nonliving", "projectile", "charredarrow-copper.json"));
+        Assert.Contains(charredShape["elements"]!, el => el["name"]?.Value<string>() == "CharredShaft");
 
         Assert.Equal("EntityFlamingArrow", flaming["class"]?.Value<string>());
         Assert.Equal("EntityCharredArrow", charred["class"]?.Value<string>());

@@ -21,11 +21,13 @@ public static class BowDrawIgnitionPatch
             return;
         }
 
-        if (secondsUsed <= 0.08f)
+        float prevSec = slot.Itemstack.TempAttributes.GetFloat("flamingarrowLastDrawSec", float.MaxValue);
+        if (secondsUsed <= 0.08f || secondsUsed < prevSec)
         {
             slot.Itemstack.Attributes.RemoveAttribute("flamingarrowAutoLit");
             slot.Itemstack.TempAttributes.RemoveAttribute("flamingarrowIgniteCued");
         }
+        slot.Itemstack.TempAttributes.SetFloat("flamingarrowLastDrawSec", secondsUsed);
 
         FlamingArrowConfig cfg = ConfigProvider?.Invoke() ?? FlamingArrowConfig.CreateDefault();
         if (!cfg.EnableBowDrawAutoLight)
@@ -39,7 +41,7 @@ public static class BowDrawIgnitionPatch
             return;
         }
 
-        if (!IgnitionSourceDetector.HasIgnitionSource(byEntity, cfg.AutoLightRadius))
+        if (!IgnitionSourceDetector.HasIgnitionSource(byEntity, cfg.AutoLightRadius, nextArrow.Itemstack))
         {
             return;
         }
