@@ -1,0 +1,99 @@
+{
+	"code": "arrow",
+	"class": "ItemFlamingArrow",
+	"tags": ["arrow"],
+	"variantgroups": [
+		{ "code": "fuel", "states": ["straw", "linen", "resin"] },
+		{ "code": "state", "states": ["unlit", "lit"] },
+		{ "code": "material", "states": ["flint", "copper", "tinbronze", "bismuthbronze", "blackbronze", "gold", "silver", "iron", "meteoriciron", "steel"] }
+	],
+	"maxstacksizeByType": {
+		"*-lit-*": 1,
+		"*-unlit-*": 64
+	},
+	"storageFlags": 513,
+	"heldTpUseAnimationByType": {
+		"*-lit-*": "interactstatic"
+	},
+	"shapeByType": {
+		"*-flint": { "base": "flamingarrow:item/tool/flamingarrow-stone" },
+		"*-gold": { "base": "flamingarrow:item/tool/flamingarrow-gold" },
+		"*-silver": { "base": "flamingarrow:item/tool/flamingarrow-silver" },
+		"*": { "base": "flamingarrow:item/tool/flamingarrow-copper" }
+	},
+	"texturesByType": {
+		"*-straw-*-flint": {
+			"material": { "base": "game:block/stone/flint" },
+			"wrap": { "base": "game:block/wood/trough/large/singlehay" }
+		},
+		"*-linen-*-flint": {
+			"material": { "base": "game:block/stone/flint" },
+			"wrap": { "base": "game:block/cloth/ropedcloth" }
+		},
+		"*-resin-*-flint": {
+			"material": { "base": "game:block/stone/flint" },
+			"wrap": { "base": "game:block/resin" }
+		},
+		"*-straw-*": {
+			"material": { "base": "game:block/metal/ingot/{material}" },
+			"wrap": { "base": "game:block/wood/trough/large/singlehay" }
+		},
+		"*-linen-*": {
+			"material": { "base": "game:block/metal/ingot/{material}" },
+			"wrap": { "base": "game:block/cloth/ropedcloth" }
+		},
+		"*-resin-*": {
+			"material": { "base": "game:block/metal/ingot/{material}" },
+			"wrap": { "base": "game:block/resin" }
+		}
+	},
+	"creativeinventory": { "general": ["*"], "items": ["*"], "tools": ["*"] },
+	"guiTransform": {
+		"rotation": { "x": -23, "y": -45, "z": -145 },
+		"origin": { "x": 0.7, "y": -0.45, "z": 0 },
+		"scale": 1.44
+	},
+	"tpHandTransform": {
+		"translation": { "x": -1.05, "y": -0.4599, "z": -0.87 },
+		"rotation": { "x": 0, "y": 2, "z": 3 },
+		"scale": 0.55
+	},
+	"groundTransform": {
+		"translation": { "x": 0, "y": 0, "z": 0 },
+		"rotation": { "x": 0, "y": 0, "z": 0 },
+		"origin": { "x": 0.5, "y": -0.03, "z": 0.5 },
+		"scale": 2.64
+	},
+	"attributes": {
+		"arrowEntityCodeByType": {
+			"*": "flamingarrow:flamingarrow-{fuel}-{material}"
+		},
+		"damageByType": {
+			"*-flint": -0.5,
+			"*-copper": 0,
+			"*-tinbronze": 1,
+			"*-bismuthbronze": 1,
+			"*-blackbronze": 1.5,
+			"*-gold": 1,
+			"*-silver": 1,
+			"*-iron": 2,
+			"*-meteoriciron": 2.25,
+			"*-steel": 2.5
+		},
+		"breakChanceOnImpactByType": {
+			"*-flint": 0.25,
+			"*-copper": 0.15,
+			"*-tinbronze": 0.125,
+			"*-bismuthbronze": 0.125,
+			"*-blackbronze": 0.1,
+			"*-gold": 0.15,
+			"*-silver": 0.15,
+			"*-iron": 0.1,
+			"*-meteoriciron": 0.1,
+			"*-steel": 0.07
+		},
+		"handbook": {
+			"groupBy": ["flamingarrow:arrow-*"]
+		}
+	}
+}
