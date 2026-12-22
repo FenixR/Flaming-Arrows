@@ -65,7 +65,7 @@ public static class IgnitionSourceDetector
             hasOpenFireTag);
     }
 
-    public static bool HasNearbyIgnitionBlock(IWorldAccessor? world, EntityAgent? byEntity, float radius)
+    public static bool HasNearbyIgnitionBlock(IWorldAccessor? world, EntityAgent? byEntity, float radius, ItemStack? probeStack = null)
     {
         if (world == null || byEntity == null || radius <= 0f)
         {
@@ -77,7 +77,7 @@ public static class IgnitionSourceDetector
         int range = (int)Math.Ceiling(radius);
         double maxDistSq = radius * radius;
         Vec3d entityPos = byEntity.Pos.XYZ;
-        var dummySlot = new DummySlot();
+        var dummySlot = new DummySlot(probeStack);
 
         for (int dx = -range; dx <= range; dx++)
         {
@@ -114,14 +114,14 @@ public static class IgnitionSourceDetector
         return false;
     }
 
-    public static bool HasIgnitionSource(EntityAgent? byEntity, float radius)
+    public static bool HasIgnitionSource(EntityAgent? byEntity, float radius, ItemStack? probeStack = null)
     {
         if (byEntity == null)
         {
             return false;
         }
 
-        return IsOffhandOpenFire(byEntity) || HasNearbyIgnitionBlock(byEntity.World, byEntity, radius);
+        return IsOffhandOpenFire(byEntity) || HasNearbyIgnitionBlock(byEntity.World, byEntity, radius, probeStack);
     }
 
     private static bool HasOpenFireTag(ICoreAPI api, CollectibleObject item)

@@ -102,8 +102,8 @@ public sealed class FlamingArrowConfig
 
     private static float ClampFloat(float value, float min, float max, string label, List<string> warnings)
     {
-        float clamped = float.IsNaN(value) ? min : Math.Clamp(value, min, max);
-        if (Math.Abs(clamped - value) > 0.0001f || float.IsNaN(value))
+        float clamped = !float.IsFinite(value) ? min : Math.Clamp(value, min, max);
+        if (Math.Abs(clamped - value) > 0.0001f || !float.IsFinite(value))
         {
             warnings.Add($"{label} ({value}) clamped to [{min}, {max}] -> {clamped}.");
         }
@@ -120,19 +120,19 @@ public sealed class FlamingArrowConfig
             return;
         }
 
-        if (double.IsNaN(entry.BurnHours) || entry.BurnHours < 0.05)
+        if (!double.IsFinite(entry.BurnHours) || entry.BurnHours < 0.05)
         {
             warnings.Add($"Fuels['{fuelName}'].BurnHours ({entry.BurnHours}) clamped to >= 0.05.");
             entry.BurnHours = 0.05;
         }
 
-        if (double.IsNaN(entry.DotDurationSeconds) || entry.DotDurationSeconds < 0.0)
+        if (!double.IsFinite(entry.DotDurationSeconds) || entry.DotDurationSeconds < 0.0)
         {
             warnings.Add($"Fuels['{fuelName}'].DotDurationSeconds ({entry.DotDurationSeconds}) clamped to >= 0.");
             entry.DotDurationSeconds = 0.0;
         }
 
-        if (float.IsNaN(entry.DotDamagePerSecond) || entry.DotDamagePerSecond < 0.0f)
+        if (!float.IsFinite(entry.DotDamagePerSecond) || entry.DotDamagePerSecond < 0.0f)
         {
             warnings.Add($"Fuels['{fuelName}'].DotDamagePerSecond ({entry.DotDamagePerSecond}) clamped to >= 0.");
             entry.DotDamagePerSecond = 0.0f;

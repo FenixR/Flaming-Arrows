@@ -16,12 +16,24 @@
 		"*-lit-*": "interactstatic"
 	},
 	"shapeByType": {
+		"*-lit-flint": { "base": "flamingarrow:item/tool/flamingarrow-lit-stone" },
+		"*-lit-gold": { "base": "flamingarrow:item/tool/flamingarrow-lit-gold" },
+		"*-lit-silver": { "base": "flamingarrow:item/tool/flamingarrow-lit-silver" },
+		"*-lit-*": { "base": "flamingarrow:item/tool/flamingarrow-lit-copper" },
 		"*-flint": { "base": "flamingarrow:item/tool/flamingarrow-stone" },
 		"*-gold": { "base": "flamingarrow:item/tool/flamingarrow-gold" },
 		"*-silver": { "base": "flamingarrow:item/tool/flamingarrow-silver" },
 		"*": { "base": "flamingarrow:item/tool/flamingarrow-copper" }
 	},
 	"texturesByType": {
+		"*-lit-flint": {
+			"material": { "base": "game:block/stone/flint" },
+			"wrap": { "base": "game:block/wood/torch/flammable-lit" }
+		},
+		"*-lit-*": {
+			"material": { "base": "game:block/metal/ingot/{material}" },
+			"wrap": { "base": "game:block/wood/torch/flammable-lit" }
+		},
 		"*-straw-*-flint": {
 			"material": { "base": "game:block/stone/flint" },
 			"wrap": { "base": "game:block/wood/trough/large/singlehay" }

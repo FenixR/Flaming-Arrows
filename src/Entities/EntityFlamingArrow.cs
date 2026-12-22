@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using FlamingArrow.Config;
 using FlamingArrow.Domain;
 using FlamingArrow.Items;
@@ -65,6 +66,8 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
         private set => WatchedAttributes.SetDouble("burnEndTotalHours", value);
     }
 
+    private long AttachedEntityId => WatchedAttributes.GetLong("attachedEntityId", 0L);
+
     private static FlamingArrowConfig ActiveConfig => ConfigProvider?.Invoke() ?? FlamingArrowConfig.CreateDefault();
 
     public static bool ShouldTransitionToCharred(bool isLit, double nowTotalHours, double burnEndTotalHours)
@@ -111,6 +114,38 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
         }
 
         return BlockIgnitionAction.None;
+    }
+
+    public static (double wx, double wy, double wz) ComputeAttachedWorldPosition(
+        double hostX,
+        double hostY,
+        double hostZ,
+        float hostYaw,
+        double localX,
+        double localY,
+        double localZ)
+    {
+        double cos = Math.Cos(hostYaw);
+        double sin = Math.Sin(hostYaw);
+        double wx = hostX + localX * cos + localZ * sin;
+        double wy = hostY + localY;
+        double wz = hostZ - localX * sin + localZ * cos;
+        return (wx, wy, wz);
+    }
+
+    public static bool IsFirePlaceableBlock(int blockId, int replaceable)
+    {
+        return blockId == 0 || replaceable >= 6000;
+    }
+
+    public override bool CanCollect(Entity byEntity)
+    {
+        if (AttachedEntityId != 0L)
+        {
+            return false;
+        }
+
+        return base.CanCollect(byEntity);
     }
 
     void IProjectile.PreInitialize()
@@ -181,7 +216,9 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
                 }
             }
 
-            if (ShouldTransitionToCharred(IsLit, World.Calendar.TotalHours, BurnEndTotalHours))
+            if (AttachedEntityId == 0L
+                && (Stuck || WatchedAttributes.GetBool("stuck"))
+                && ShouldTransitionToCharred(IsLit, World.Calendar.TotalHours, BurnEndTotalHours))
             {
                 TransitionToCharredStub();
             }
@@ -190,6 +227,13 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
 
     public override void OnGameTick(float dt)
     {
+        long attachedId = AttachedEntityId;
+        if (attachedId != 0L)
+        {
+            TickAttachedToMob(attachedId, dt);
+            return;
+        }
+
         if (Api.Side == EnumAppSide.Server && Stuck && !Collided && collisionTestBox != null
             && !collTester.IsColliding(World.BlockAccessor, collisionTestBox, Pos.XYZ))
         {
@@ -226,7 +270,7 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
                 _extinguishedAgeSeconds += dt;
                 if (_extinguishedAgeSeconds >= ExtinguishedDespawnSeconds)
                 {
-                    Die();
+                    Die(EnumDespawnReason.Removed);
                 }
             }
         }
@@ -238,6 +282,12 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
 
     protected override void IsColliding(EntityPos pos, double impactSpeed)
     {
+        if (AttachedEntityId != 0L)
+        {
+            pos.Motion.Set(0.0, 0.0, 0.0);
+            return;
+        }
+
         bool wasBeforeCollided = beforeCollided;
         base.IsColliding(pos, impactSpeed);
 
@@ -250,8 +300,11 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
 
     protected override void ImpactOnEntity(Entity target)
     {
-        bool shouldBurn = Alive && Api.Side == EnumAppSide.Server && IsLit && CanDealDamage(target);
+        bool wasAlive = Alive;
+        bool canDamage = wasAlive && Api.Side == EnumAppSide.Server && CanDealDamage(target);
+        bool shouldBurn = canDamage && IsLit;
         string fuel = FuelKey;
+        string material = MaterialKey;
         long? causeId = FiredBy?.EntityId;
 
         base.ImpactOnEntity(target);
@@ -260,10 +313,24 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
         {
             RegisterBurnHook?.Invoke(target, fuel, causeId);
         }
+
+        if (canDamage && target != null)
+        {
+            EntityBehaviorEmbeddedArrowheads.AddArrowhead(target, material);
+            if (Alive)
+            {
+                AttachToMob(target);
+            }
+        }
     }
 
     public override ItemStack? OnCollected(Entity byEntity)
     {
+        if (AttachedEntityId != 0L)
+        {
+            return null;
+        }
+
         if (IsLit)
         {
             FlamingArrowConfig cfg = ActiveConfig;
@@ -272,6 +339,85 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
         }
 
         return ItemFlamingArrow.CreateUnlitStack(World, FuelKey, MaterialKey, 1);
+    }
+
+    private void TickAttachedToMob(long attachedId, float dt)
+    {
+        Entity? host = World.GetEntityById(attachedId);
+        if (host == null || !host.Alive)
+        {
+            if (Api.Side == EnumAppSide.Server)
+            {
+                Die(EnumDespawnReason.Removed);
+            }
+            return;
+        }
+
+        double lx = WatchedAttributes.GetDouble("attachLocalX", 0.0);
+        double ly = WatchedAttributes.GetDouble("attachLocalY", 0.3);
+        double lz = WatchedAttributes.GetDouble("attachLocalZ", 0.0);
+        float yawOff = WatchedAttributes.GetFloat("attachYawOff", 0f);
+
+        var (wx, wy, wz) = ComputeAttachedWorldPosition(host.Pos.X, host.Pos.Y, host.Pos.Z, host.Pos.Yaw, lx, ly, lz);
+        Pos.SetPos(wx, wy, wz);
+        Pos.Dimension = host.Pos.Dimension;
+        Pos.Yaw = host.Pos.Yaw + yawOff;
+        Pos.Motion.Set(0.0, 0.0, 0.0);
+        Stuck = true;
+        Collectible = false;
+
+        if (Api.Side == EnumAppSide.Server)
+        {
+            if (IsLit)
+            {
+                if (ItemFlamingArrow.ShouldExtinguishEntity(World, this))
+                {
+                    ExtinguishToUnlit();
+                    return;
+                }
+
+                if (ShouldTransitionToCharred(IsLit, World.Calendar.TotalHours, BurnEndTotalHours))
+                {
+                    Die(EnumDespawnReason.Removed);
+                }
+            }
+            else
+            {
+                _extinguishedAgeSeconds += dt;
+                if (_extinguishedAgeSeconds >= ExtinguishedDespawnSeconds)
+                {
+                    Die(EnumDespawnReason.Removed);
+                }
+            }
+        }
+        else if (IsLit)
+        {
+            ClientParticleHook?.Invoke(this);
+        }
+    }
+
+    private void AttachToMob(Entity target)
+    {
+        double dx = Pos.X - target.Pos.X;
+        double dy = Math.Clamp(Pos.Y - target.Pos.Y, 0.1, Math.Max(0.2, target.SelectionBox.Y2 * 0.9));
+        double dz = Pos.Z - target.Pos.Z;
+
+        double cos = Math.Cos(-target.Pos.Yaw);
+        double sin = Math.Sin(-target.Pos.Yaw);
+        double lx = Math.Clamp(dx * cos + dz * sin, -0.35, 0.35);
+        double lz = Math.Clamp(-dx * sin + dz * cos, -0.35, 0.35);
+
+        WatchedAttributes.SetLong("attachedEntityId", target.EntityId);
+        WatchedAttributes.SetDouble("attachLocalX", lx);
+        WatchedAttributes.SetDouble("attachLocalY", dy);
+        WatchedAttributes.SetDouble("attachLocalZ", lz);
+        WatchedAttributes.SetFloat("attachYawOff", Pos.Yaw - target.Pos.Yaw);
+        WatchedAttributes.SetBool("stuck", true);
+        WatchedAttributes.MarkAllDirty();
+
+        Stuck = true;
+        Collectible = false;
+        Pos.Motion.Set(0.0, 0.0, 0.0);
     }
 
     private void SyncLightHsv()
@@ -315,37 +461,28 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
             World.SpawnEntity(charred);
         }
 
-        Die();
+        Die(EnumDespawnReason.Removed);
     }
 
     private void TryIgniteStruckBlock()
     {
         FlamingArrowConfig cfg = ActiveConfig;
         IBlockAccessor ba = World.BlockAccessor;
-        BlockPos? hitPos = FindStruckBlockPos(ba);
+        BlockPos? hitPos = FindStruckBlockPos(ba, out IIgnitable? ignitable, out bool isCombustible);
         if (hitPos == null)
         {
             return;
         }
 
-        Block hitBlock = ba.GetBlock(hitPos);
-        IIgnitable? ignitable = hitBlock.GetInterface<IIgnitable>(World, hitPos);
         IPlayer? shooter = (FiredBy as EntityPlayer)?.Player;
-
         bool hasUseClaim = shooter != null && World.Claims.TryAccess(shooter, hitPos, EnumBlockAccessFlags.Use);
         bool allowFireSpread = World.Config.GetBool("allowFireSpread", true);
-        bool isCombustible = hitBlock.CombustibleProps != null && hitBlock.CombustibleProps.BurnDuration > 0f;
 
-        Vec3d dir = motionBeforeCollide.LengthSq() > 0.0001 ? motionBeforeCollide.Clone().Normalize() : new Vec3d(0, -1, 0);
-        BlockPos airPos = Pos.AsBlockPos;
-        if (airPos.Equals(hitPos))
-        {
-            airPos = hitPos.AddCopy(BlockFacing.FromVector(dir.X, dir.Y, dir.Z)?.Opposite ?? BlockFacing.UP);
-        }
-
+        BlockPos? firePos = FindFirePlacementPos(ba, hitPos);
         bool hasBuildClaim = shooter != null
+            && firePos != null
             && World.Claims.TryAccess(shooter, hitPos, EnumBlockAccessFlags.BuildOrBreak)
-            && World.Claims.TryAccess(shooter, airPos, EnumBlockAccessFlags.BuildOrBreak);
+            && World.Claims.TryAccess(shooter, firePos, EnumBlockAccessFlags.BuildOrBreak);
 
         BlockIgnitionAction action = SelectBlockIgnitionAction(
             cfg.AllowIgnitableBlockLighting,
@@ -366,37 +503,127 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
                 ignitable.OnTryIgniteBlockOver(agent, hitPos, 5f, ref handling);
             }
         }
-        else if (action == BlockIgnitionAction.PlaceFire && ba.GetBlock(airPos).BlockId == 0)
+        else if (action == BlockIgnitionAction.PlaceFire && firePos != null && shooter != null)
         {
             Block? fireBlock = World.GetBlock(new AssetLocation("game:fire"));
             if (fireBlock != null)
             {
-                ba.SetBlock(fireBlock.BlockId, airPos);
-                BlockFacing fireFace = BlockFacing.FromVector(airPos.X - hitPos.X, airPos.Y - hitPos.Y, airPos.Z - hitPos.Z) ?? BlockFacing.UP;
-                ba.GetBlockEntity(airPos)?.GetBehavior<BEBehaviorBurning>()?.OnFirePlaced(fireFace, shooter?.PlayerUID);
+                ba.SetBlock(fireBlock.BlockId, firePos);
+                ba.GetBlockEntity(firePos)?.GetBehavior<BEBehaviorBurning>()?.OnFirePlaced(firePos, hitPos, shooter.PlayerUID);
             }
         }
     }
 
-    private BlockPos? FindStruckBlockPos(IBlockAccessor ba)
+    private BlockPos? FindFirePlacementPos(IBlockAccessor ba, BlockPos hitPos)
     {
-        BlockPos basePos = Pos.AsBlockPos;
-        if (ba.GetBlock(basePos).BlockId != 0 && !ba.GetBlock(basePos).IsLiquid())
+        Block hitBlock = ba.GetBlock(hitPos);
+        if (IsFirePlaceableBlock(hitBlock.BlockId, hitBlock.Replaceable))
         {
-            return basePos;
+            BlockPos above = hitPos.UpCopy();
+            Block aboveBlock = ba.GetBlock(above);
+            return IsFirePlaceableBlock(aboveBlock.BlockId, aboveBlock.Replaceable) ? above : hitPos;
         }
 
-        Vec3d dir = motionBeforeCollide.LengthSq() > 0.0001
-            ? motionBeforeCollide.Clone().Normalize()
-            : Pos.Motion.Clone().Normalize();
-
-        BlockPos ahead = Pos.XYZ.AddCopy(dir.X * 0.25, dir.Y * 0.25, dir.Z * 0.25).AsBlockPos;
-        if (ba.GetBlock(ahead).BlockId != 0 && !ba.GetBlock(ahead).IsLiquid())
+        BlockPos arrowCell = Pos.AsBlockPos;
+        if (!arrowCell.Equals(hitPos))
         {
-            return ahead;
+            Block arrowBlock = ba.GetBlock(arrowCell);
+            if (IsFirePlaceableBlock(arrowBlock.BlockId, arrowBlock.Replaceable))
+            {
+                return arrowCell;
+            }
+        }
+
+        BlockPos upPos = hitPos.UpCopy();
+        Block upBlock = ba.GetBlock(upPos);
+        if (IsFirePlaceableBlock(upBlock.BlockId, upBlock.Replaceable))
+        {
+            return upPos;
+        }
+
+        foreach (BlockFacing facing in BlockFacing.ALLFACES)
+        {
+            BlockPos cand = hitPos.AddCopy(facing);
+            Block candBlock = ba.GetBlock(cand);
+            if (IsFirePlaceableBlock(candBlock.BlockId, candBlock.Replaceable))
+            {
+                return cand;
+            }
         }
 
         return null;
+    }
+
+    private BlockPos? FindStruckBlockPos(IBlockAccessor ba, out IIgnitable? foundIgnitable, out bool foundCombustible)
+    {
+        foundIgnitable = null;
+        foundCombustible = false;
+
+        var candidates = new List<BlockPos>(10);
+        void AddUnique(BlockPos p)
+        {
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                if (candidates[i].Equals(p))
+                {
+                    return;
+                }
+            }
+            candidates.Add(p);
+        }
+
+        BlockPos basePos = Pos.AsBlockPos;
+        AddUnique(basePos);
+
+        Vec3d dir = motionBeforeCollide.LengthSq() > 0.0001
+            ? motionBeforeCollide.Clone().Normalize()
+            : (Pos.Motion.LengthSq() > 0.0001 ? Pos.Motion.Clone().Normalize() : new Vec3d(0, -1, 0));
+
+        foreach (double step in new[] { 0.15, 0.35, 0.60 })
+        {
+            AddUnique(Pos.XYZ.AddCopy(dir.X * step, dir.Y * step, dir.Z * step).AsBlockPos);
+        }
+
+        foreach (BlockFacing facing in BlockFacing.ALLFACES)
+        {
+            AddUnique(basePos.AddCopy(facing));
+        }
+
+        BlockPos? firstCombustiblePos = null;
+        foreach (BlockPos pos in candidates)
+        {
+            Block block = ba.GetBlock(pos);
+            if (block.BlockId == 0 || block.IsLiquid())
+            {
+                continue;
+            }
+
+            IIgnitable? ignitable = block.GetInterface<IIgnitable>(World, pos);
+            if (ignitable != null)
+            {
+                foundIgnitable = ignitable;
+                return pos;
+            }
+
+            if (firstCombustiblePos == null && GetBlockBurnDuration(block, pos) > 0f)
+            {
+                firstCombustiblePos = pos;
+                foundCombustible = true;
+            }
+        }
+
+        return firstCombustiblePos;
+    }
+
+    private float GetBlockBurnDuration(Block block, BlockPos pos)
+    {
+        float? props = block.GetCombustibleProperties(World, null, pos)?.BurnDuration;
+        if (props.HasValue && props.Value > 0f)
+        {
+            return props.Value;
+        }
+
+        return block.GetInterface<ICombustible>(World, pos)?.GetBurnDuration(World, pos) ?? 0f;
     }
 
     private static (string fuel, string material) ParseEntityVariant(string codePath)
