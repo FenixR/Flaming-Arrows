@@ -55,6 +55,8 @@ reports/
 # Context, Notes & Tooling State
 _notes/
 .superpowers/
+.repowise/
+graphify-out/
 .ps_local_history
 researcher/
 .agents/statusline-*.json
