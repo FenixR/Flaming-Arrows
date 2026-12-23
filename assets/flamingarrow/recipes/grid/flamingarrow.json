@@ -1,0 +1,63 @@
+[
+	{
+		"ingredientPattern": "AF",
+		"shapeless": true,
+		"ingredients": {
+			"A": {
+				"type": "item",
+				"code": "game:arrow-*",
+				"name": "material",
+				"allowedVariants": ["flint", "copper", "tinbronze", "bismuthbronze", "blackbronze", "gold", "silver", "iron", "meteoriciron", "steel"]
+			},
+			"F": {
+				"type": "item",
+				"code": "game:drygrass"
+			}
+		},
+		"width": 2,
+		"height": 1,
+		"output": { "type": "item", "code": "flamingarrow:arrow-straw-unlit-{material}", "quantity": 1 }
+	},
+	{
+		"ingredientPattern": "AA,AA,CF",
+		"shapeless": true,
+		"ingredients": {
+			"A": {
+				"type": "item",
+				"code": "game:arrow-*",
+				"name": "material",
+				"allowedVariants": ["flint", "copper", "tinbronze", "bismuthbronze", "blackbronze", "gold", "silver", "iron", "meteoriciron", "steel"]
+			},
+			"C": {
+				"type": "item",
+				"code": "game:cloth-*"
+			},
+			"F": {
+				"type": "item",
+				"code": "game:fat"
+			}
+		},
+		"width": 2,
+		"height": 3,
+		"output": { "type": "item", "code": "flamingarrow:arrow-linen-unlit-{material}", "quantity": 4 }
+	},
+	{
+		"ingredientPattern": "AF",
+		"shapeless": true,
+		"ingredients": {
+			"A": {
+				"type": "item",
+				"code": "game:arrow-*",
+				"name": "material",
+				"allowedVariants": ["flint", "copper", "tinbronze", "bismuthbronze", "blackbronze", "gold", "silver", "iron", "meteoriciron", "steel"]
+			},
+			"F": {
+				"type": "item",
+				"code": "game:resin"
+			}
+		},
+		"width": 2,
+		"height": 1,
+		"output": { "type": "item", "code": "flamingarrow:arrow-resin-unlit-{material}", "quantity": 1 }
+	}
+]

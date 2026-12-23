@@ -1,0 +1,67 @@
+{
+	"code": "flamingarrow",
+	"class": "EntityFlamingArrow",
+	"tags": ["inanimate", "projectile"],
+	"variantgroups": [
+		{ "code": "fuel", "states": ["straw", "linen", "resin"] },
+		{ "code": "material", "states": ["flint", "copper", "tinbronze", "bismuthbronze", "blackbronze", "gold", "silver", "iron", "meteoriciron", "steel"] }
+	],
+	"attributes": {
+		"isProjectile": true
+	},
+	"hitboxSize": { "x": 0.1, "y": 0.1 },
+	"behaviorConfigs": {
+		"passivephysics": {
+			"groundDragFactor": 1,
+			"airDragFactor": 0.25,
+			"gravityFactor": 0.75
+		}
+	},
+	"client": {
+		"size": 0.75,
+		"renderer": "Shape",
+		"shapeByType": {
+			"*-flint": { "base": "flamingarrow:entity/nonliving/projectile/flamingarrow-stone" },
+			"*-gold": { "base": "flamingarrow:entity/nonliving/projectile/flamingarrow-gold" },
+			"*-silver": { "base": "flamingarrow:entity/nonliving/projectile/flamingarrow-silver" },
+			"*": { "base": "flamingarrow:entity/nonliving/projectile/flamingarrow-copper" }
+		},
+		"texturesByType": {
+			"*-straw-flint": {
+				"material": { "base": "game:block/stone/flint" },
+				"wrap": { "base": "game:block/wood/trough/large/singlehay" }
+			},
+			"*-linen-flint": {
+				"material": { "base": "game:block/stone/flint" },
+				"wrap": { "base": "game:block/cloth/ropedcloth" }
+			},
+			"*-resin-flint": {
+				"material": { "base": "game:block/stone/flint" },
+				"wrap": { "base": "game:block/resin" }
+			},
+			"*-straw-*": {
+				"material": { "base": "game:block/metal/ingot/{material}" },
+				"wrap": { "base": "game:block/wood/trough/large/singlehay" }
+			},
+			"*-linen-*": {
+				"material": { "base": "game:block/metal/ingot/{material}" },
+				"wrap": { "base": "game:block/cloth/ropedcloth" }
+			},
+			"*-resin-*": {
+				"material": { "base": "game:block/metal/ingot/{material}" },
+				"wrap": { "base": "game:block/resin" }
+			}
+		},
+		"behaviors": [
+			{ "code": "passivephysics" },
+			{ "code": "interpolateposition" }
+		]
+	},
+	"server": {
+		"behaviors": [
+			{ "code": "passivephysics" },
+			{ "code": "entitystatetags" }
+		]
+	},
+	"sounds": {}
+}
