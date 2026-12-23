@@ -1,9 +1,12 @@
 # FlamingArrow — Project Instructions
 
+Last update-context: 26-12-23 18:26
+
 ## Identity & Scope
-- **Mod Name:** Flaming Arrow | **Mod ID:** `flamingarrow` | **Namespace:** `FlamingArrow` | **Release:** `v1.0.0` (tagged on `main`)
+- **Mod Name:** Flaming Arrow | **Mod ID:** `flamingarrow` | **Namespace:** `FlamingArrow` | **Release:** `v1.0.0` (tagged on `main`, published on GitHub)
+- **Repository & License:** [FenixR/Flaming-Arrows](https://github.com/FenixR/Flaming-Arrows) | Split license: **GNU LGPL v3** (code) / **CC BY-NC-SA 4.0** (assets)
 - **Architecture:** Approach A (`flamingarrow:arrow-*` items, `EntityFlamingArrow`, `EntityCharredArrow`, `EntityBehaviorEmbeddedArrowheads`, 1 Harmony postfix on `ItemBow.OnHeldInteractStep`).
-- **Single Source of Truth:** [SPECS.md](SPECS.md) (`Status: Approved`) | **Implementation Plan:** [docs/superpowers/plans/2026-12-21-flaming-arrow.md](docs/superpowers/plans/2026-12-21-flaming-arrow.md)
+- **Single Source of Truth:** [SPECS.md](SPECS.md) (`Status: Approved`) | **Docs:** [README.md](README.md), [moddb-page.html](moddb-page.html)
 
 ## Tech Stack & Paths
 - **Target:** Vintage Story `1.22.7` (`stable122`, `L:\Vintage Story\Vintagestory1.22`), `.NET 10.0` (`net10.0`), `0Harmony`, `xUnit`.
