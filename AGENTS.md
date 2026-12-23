@@ -1,6 +1,6 @@
 # FlamingArrow — Project Instructions
 
-Last update-context: 26-12-23 18:26
+Last update-context: 26-12-23 18:50
 
 ## Identity & Scope
 - **Mod Name:** Flaming Arrow | **Mod ID:** `flamingarrow` | **Namespace:** `FlamingArrow` | **Release:** `v1.0.0` (tagged on `main`, published on GitHub)
@@ -24,6 +24,7 @@ Last update-context: 26-12-23 18:26
 - **Mob Sticking & Loot Pool:** Hit arrows embed into mobs (`Collectible = false`) and register `game:arrowhead-{material}` via `EntityBehaviorEmbeddedArrowheads` (`IHarvestableDrops` + `OnEntityDeath` fallback).
 - **World Protections & Ignition:** Require non-null player claims (`world.Claims.TryAccess`) and `World.Config.GetBool("allowFireSpread", true)`; check `GetCombustibleProperties` + `ICombustible` and allow `game:fire` on air or `Replaceable >= 6000` plants.
 - **Config Sync & Total Fire DPS:** Server publishes `flamingarrow.json` to `World.Config` (`flamingarrow.config`) for clients. `FireDotSystem` treats configured DPS (`1.0`/`1.5`/`2.25`) as **total** fire DPS and refreshes `IsOnFire` past 12s for `resin` (`14s`).
+- **Author & Local Docs:** Always use `FNXR` (never `Daniel`) in public metadata (`modinfo.json`, `README.md`, `moddb-page.html`). Keep `docs/` local-only (gitignored) and `moddb-page.html` at repo root.
 - **No Guessing Vanilla Assets/APIs:** Inspect live assets/APIs with `vsmodtoolkit` (`vs_search_assets`, `vs_read_asset`, `vs_search_api`, `vs_decompile_type`).
 
 ## Verification Commands
