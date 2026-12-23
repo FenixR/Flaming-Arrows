@@ -54,6 +54,7 @@ reports/
 
 # Context, Notes & Tooling State
 _notes/
+docs/
 .superpowers/
 .repowise/
 graphify-out/
