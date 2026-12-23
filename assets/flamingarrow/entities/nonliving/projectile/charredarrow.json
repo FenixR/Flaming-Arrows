@@ -1,0 +1,43 @@
+{
+	"code": "charredarrow",
+	"class": "EntityCharredArrow",
+	"tags": ["inanimate", "projectile"],
+	"variantgroups": [
+		{ "code": "material", "states": ["flint", "copper", "tinbronze", "bismuthbronze", "blackbronze", "gold", "silver", "iron", "meteoriciron", "steel"] }
+	],
+	"attributes": {
+		"isProjectile": true
+	},
+	"hitboxSize": { "x": 0.1, "y": 0.1 },
+	"behaviorConfigs": {
+		"passivephysics": {
+			"groundDragFactor": 1,
+			"airDragFactor": 0.25,
+			"gravityFactor": 0.75
+		}
+	},
+	"client": {
+		"size": 0.75,
+		"renderer": "Shape",
+		"shapeByType": {
+			"*-flint": { "base": "flamingarrow:entity/nonliving/projectile/charredarrow-stone" },
+			"*-gold": { "base": "flamingarrow:entity/nonliving/projectile/charredarrow-gold" },
+			"*-silver": { "base": "flamingarrow:entity/nonliving/projectile/charredarrow-silver" },
+			"*": { "base": "flamingarrow:entity/nonliving/projectile/charredarrow-copper" }
+		},
+		"textures": {
+			"material": { "base": "game:block/coal/charcoal" }
+		},
+		"behaviors": [
+			{ "code": "passivephysics" },
+			{ "code": "interpolateposition" }
+		]
+	},
+	"server": {
+		"behaviors": [
+			{ "code": "passivephysics" },
+			{ "code": "entitystatetags" }
+		]
+	},
+	"sounds": {}
+}
