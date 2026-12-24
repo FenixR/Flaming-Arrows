@@ -24,6 +24,8 @@ Last update-context: 26-12-23 18:50
 - **Mob Sticking & Loot Pool:** Hit arrows embed into mobs (`Collectible = false`) and register `game:arrowhead-{material}` via `EntityBehaviorEmbeddedArrowheads` (`IHarvestableDrops` + `OnEntityDeath` fallback).
 - **World Protections & Ignition:** Require non-null player claims (`world.Claims.TryAccess`) and `World.Config.GetBool("allowFireSpread", true)`; check `GetCombustibleProperties` + `ICombustible` and allow `game:fire` on air or `Replaceable >= 6000` plants.
 - **Config Sync & Total Fire DPS:** Server publishes `flamingarrow.json` to `World.Config` (`flamingarrow.config`) for clients. `FireDotSystem` treats configured DPS (`1.0`/`1.5`/`2.25`) as **total** fire DPS and refreshes `IsOnFire` past 12s for `resin` (`14s`).
+- **1.22 ↔ 1.23 Single-DLL `TransitionableProperties`:** Never assign `TransitionableProperties.FreshHours`/`TransitionHours` directly in C# (`NatFloat` in `1.22.7` vs `INatFloat` in `1.23.0-pre.3` causes runtime `MissingFieldException`); use `ItemFlamingArrow.CreateBurnTransitionProperties` (cached `FieldInfo.SetValue`).
+- **`EntityItem` Sync & Rain Scale:** Always call `entityItem.WatchedAttributes.MarkPathDirty("itemstack")` after replacing `entityItem.Itemstack` in `OnGroundIdle`. `WeatherSystemBase.GetPrecipitation()` returns `0.0`–`0.5` (default `RainExtinguishThreshold = 0.1f`).
 - **Author & Local Docs:** Always use `FNXR` (never `Daniel`) in public metadata (`modinfo.json`, `README.md`, `moddb-page.html`). Keep `docs/` local-only (gitignored) and `moddb-page.html` at repo root.
 - **No Guessing Vanilla Assets/APIs:** Inspect live assets/APIs with `vsmodtoolkit` (`vs_search_assets`, `vs_read_asset`, `vs_search_api`, `vs_decompile_type`).
 
