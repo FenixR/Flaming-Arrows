@@ -33,7 +33,7 @@ public class FlamingArrowConfigTests
         Assert.Equal(2.25f, resin.DotDamagePerSecond);
 
         Assert.Equal(2.5f, cfg.AutoLightRadius);
-        Assert.Equal(0.5f, cfg.RainExtinguishThreshold);
+        Assert.Equal(0.1f, cfg.RainExtinguishThreshold);
         Assert.True(cfg.EnableBowDrawAutoLight);
         Assert.True(cfg.AllowIgnitableBlockLighting);
         Assert.True(cfg.AllowBlockIgnition);
