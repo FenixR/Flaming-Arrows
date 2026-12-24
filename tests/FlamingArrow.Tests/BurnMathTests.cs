@@ -24,6 +24,8 @@ public class BurnMathTests
     [InlineData(false, false, 0.9f, 0.5f, false)]
     [InlineData(false, true, 0.49f, 0.5f, false)]
     [InlineData(false, true, 0.5f, 0.5f, true)]
+    [InlineData(false, true, 0.09f, 0.1f, false)]
+    [InlineData(false, true, 0.1f, 0.1f, true)]
     [InlineData(false, true, 0.8f, 0.5f, true)]
     public void ShouldExtinguish_CoversWaterAndSkyExposedRainOnly(
         bool isSwimmingOrInWater,
