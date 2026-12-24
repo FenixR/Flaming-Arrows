@@ -284,6 +284,7 @@ public class ItemFlamingArrow : ItemArrow
             api.World.PlaySoundAt(new AssetLocation("sounds/effect/extinguish"), entityItem, null, randomizePitch: false, 16f);
             int stackSize = entityItem.Itemstack.StackSize;
             entityItem.Itemstack = CreateUnlitStack(api.World, FuelKey, MaterialKey, stackSize);
+            entityItem.WatchedAttributes.MarkPathDirty("itemstack");
             return;
         }
 
@@ -292,6 +293,7 @@ public class ItemFlamingArrow : ItemArrow
         if (dummy.Itemstack != entityItem.Itemstack)
         {
             entityItem.Itemstack = dummy.Itemstack;
+            entityItem.WatchedAttributes.MarkPathDirty("itemstack");
         }
     }
 
