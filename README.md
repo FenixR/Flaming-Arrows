@@ -3,7 +3,7 @@
 Craftable fuel-wrapped flaming arrows for **Vintage Story** with dynamic light, manual & bow-draw ignition, firepit/block ignition, fuel-scaled enemy fire DoT, embedded mob arrowheads, and permanent charred stubs.
 
 - **Mod ID:** `flamingarrow`
-- **Version:** `1.0.0`
+- **Version:** `1.0.1`
 - **Game Version:** Vintage Story `1.22.7` (`net10.0`) — verified compatible with `1.23.0-pre.3`
 - **Side:** Universal (server + client; clean 1.23 side isolation)
 - **Author:** FNXR
@@ -97,7 +97,7 @@ The server automatically creates `ModConfig/flamingarrow.json` on first run and 
 
 ## Installation
 
-1. Download `flamingarrow_1.0.0.zip` from Releases (or the Vintage Story Mod DB).
+1. Download `flamingarrow_1.0.1.zip` from Releases (or the Vintage Story Mod DB).
 2. Drop the zip into your Vintage Story `Mods` folder (do **not** unzip it).
 3. Launch the game and enable **Flaming Arrow** in Mod Manager (required on both server and client for multiplayer).
 
