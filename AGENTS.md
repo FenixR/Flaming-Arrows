@@ -3,7 +3,7 @@
 Last update-context: 26-12-23 21:11
 
 ## Identity & Scope
-- **Mod Name:** Flaming Arrow | **Mod ID:** `flamingarrow` | **Namespace:** `FlamingArrow` | **Release:** `v1.0.1` (PR to `main` pending merge)
+- **Mod Name:** Flaming Arrow | **Mod ID:** `flamingarrow` | **Namespace:** `FlamingArrow` | **Release:** `v1.0.1` (tagged on `main` at `1516e23`, published on GitHub)
 - **Repository & License:** [FenixR/Flaming-Arrows](https://github.com/FenixR/Flaming-Arrows) | Split license: **GNU LGPL v3** (code) / **CC BY-NC-SA 4.0** (assets)
 - **Architecture:** Approach A (`flamingarrow:arrow-*` items, `EntityFlamingArrow`, `EntityCharredArrow`, `EntityBehaviorEmbeddedArrowheads`, 1 Harmony postfix on `ItemBow.OnHeldInteractStep`).
 - **Single Source of Truth:** [SPECS.md](SPECS.md) (`Status: Approved`) | **Docs:** [README.md](README.md), [moddb-page.html](moddb-page.html)
@@ -27,6 +27,7 @@ Last update-context: 26-12-23 21:11
 - **1.22 ↔ 1.23 Single-DLL `TransitionableProperties`:** Never assign `TransitionableProperties.FreshHours`/`TransitionHours` directly in C# (`NatFloat` in `1.22.7` vs `INatFloat` in `1.23.0-pre.3` causes runtime `MissingFieldException`); use `ItemFlamingArrow.CreateBurnTransitionProperties` (cached `FieldInfo.SetValue`).
 - **`EntityItem` Sync & Rain Scale:** Always call `entityItem.WatchedAttributes.MarkPathDirty("itemstack")` after replacing `entityItem.Itemstack` in `OnGroundIdle`. `WeatherSystemBase.GetPrecipitation()` returns `0.0`–`0.5` (default `RainExtinguishThreshold = 0.1f`).
 - **Author & Local Docs:** Always use `FNXR` (never `Daniel`) in public metadata (`modinfo.json`, `README.md`, `moddb-page.html`). Keep `docs/` local-only (gitignored) and `moddb-page.html` at repo root.
+- **Git Push Policy:** Only push `main` and `dev` branches to GitHub (plus single release tags / GitHub Releases on `main`); everything else goes via PR.
 - **No Guessing Vanilla Assets/APIs:** Inspect live assets/APIs with `vsmodtoolkit` (`vs_search_assets`, `vs_read_asset`, `vs_search_api`, `vs_decompile_type`).
 
 ## Verification Commands
