@@ -1,14 +1,17 @@
 # FlamingArrow — Project Instructions
 
+Last update-context: 26-12-23 21:11
+
 ## Identity & Scope
-- **Mod Name:** Flaming Arrow | **Mod ID:** `flamingarrow` | **Namespace:** `FlamingArrow` | **Release:** `v1.0.0` (tagged on `main`)
+- **Mod Name:** Flaming Arrow | **Mod ID:** `flamingarrow` | **Namespace:** `FlamingArrow` | **Release:** `v1.0.1` (PR to `main` pending merge)
+- **Repository & License:** [FenixR/Flaming-Arrows](https://github.com/FenixR/Flaming-Arrows) | Split license: **GNU LGPL v3** (code) / **CC BY-NC-SA 4.0** (assets)
 - **Architecture:** Approach A (`flamingarrow:arrow-*` items, `EntityFlamingArrow`, `EntityCharredArrow`, `EntityBehaviorEmbeddedArrowheads`, 1 Harmony postfix on `ItemBow.OnHeldInteractStep`).
-- **Single Source of Truth:** [SPECS.md](SPECS.md) (`Status: Approved`) | **Implementation Plan:** [docs/superpowers/plans/2026-12-21-flaming-arrow.md](docs/superpowers/plans/2026-12-21-flaming-arrow.md)
+- **Single Source of Truth:** [SPECS.md](SPECS.md) (`Status: Approved`) | **Docs:** [README.md](README.md), [moddb-page.html](moddb-page.html)
 
 ## Tech Stack & Paths
 - **Target:** Vintage Story `1.22.7` (`stable122`, `L:\Vintage Story\Vintagestory1.22`), `.NET 10.0` (`net10.0`), `0Harmony`, `xUnit`.
 - **Portability:** `1.23.0-pre.3` (`pre123`, `L:\Vintage Story\VintagestoryPre1.23.0`) verified clean (`vs_validate_mod` + `vs_run_smoke_test`).
-- **Layout:** `src/` (`Config/`, `Domain/`, `Items/`, `Entities/`, `Systems/`), `assets/flamingarrow/` (`itemtypes/`, `entities/`, `shapes/`, `recipes/`, `lang/`), `tests/FlamingArrow.Tests/` (69 tests).
+- **Layout:** `src/` (`Config/`, `Domain/`, `Items/`, `Entities/`, `Systems/`), `assets/flamingarrow/` (`itemtypes/`, `entities/`, `shapes/`, `recipes/`, `lang/`), `tests/FlamingArrow.Tests/` (72 tests).
 - **Discovery Tools:** Repowise (`.repowise/`) & Graphify (`graphify-out/graph.json`) initialized with git hooks.
 
 ## Project Gotchas & Invariants
@@ -21,6 +24,9 @@
 - **Mob Sticking & Loot Pool:** Hit arrows embed into mobs (`Collectible = false`) and register `game:arrowhead-{material}` via `EntityBehaviorEmbeddedArrowheads` (`IHarvestableDrops` + `OnEntityDeath` fallback).
 - **World Protections & Ignition:** Require non-null player claims (`world.Claims.TryAccess`) and `World.Config.GetBool("allowFireSpread", true)`; check `GetCombustibleProperties` + `ICombustible` and allow `game:fire` on air or `Replaceable >= 6000` plants.
 - **Config Sync & Total Fire DPS:** Server publishes `flamingarrow.json` to `World.Config` (`flamingarrow.config`) for clients. `FireDotSystem` treats configured DPS (`1.0`/`1.5`/`2.25`) as **total** fire DPS and refreshes `IsOnFire` past 12s for `resin` (`14s`).
+- **1.22 ↔ 1.23 Single-DLL `TransitionableProperties`:** Never assign `TransitionableProperties.FreshHours`/`TransitionHours` directly in C# (`NatFloat` in `1.22.7` vs `INatFloat` in `1.23.0-pre.3` causes runtime `MissingFieldException`); use `ItemFlamingArrow.CreateBurnTransitionProperties` (cached `FieldInfo.SetValue`).
+- **`EntityItem` Sync & Rain Scale:** Always call `entityItem.WatchedAttributes.MarkPathDirty("itemstack")` after replacing `entityItem.Itemstack` in `OnGroundIdle`. `WeatherSystemBase.GetPrecipitation()` returns `0.0`–`0.5` (default `RainExtinguishThreshold = 0.1f`).
+- **Author & Local Docs:** Always use `FNXR` (never `Daniel`) in public metadata (`modinfo.json`, `README.md`, `moddb-page.html`). Keep `docs/` local-only (gitignored) and `moddb-page.html` at repo root.
 - **No Guessing Vanilla Assets/APIs:** Inspect live assets/APIs with `vsmodtoolkit` (`vs_search_assets`, `vs_read_asset`, `vs_search_api`, `vs_decompile_type`).
 
 ## Verification Commands

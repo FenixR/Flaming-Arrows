@@ -2,7 +2,7 @@
   "type": "Code",
   "modid": "flamingarrow",
   "name": "Flaming Arrow",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Craftable fuel-wrapped flaming arrows with dynamic light, charred stubs, firepit/block ignition, and fuel-scaled enemy fire DoT.",
   "authors": ["FNXR"],
   "side": "Universal",

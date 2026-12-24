@@ -1,4 +1,5 @@
 using FlamingArrow.Items;
+using Vintagestory.API.Common;
 using Xunit;
 
 namespace FlamingArrow.Tests;
@@ -40,5 +41,23 @@ public class ItemFlamingArrowTests
     {
         double transitioned = ItemFlamingArrow.ComputeTransitionedHoursFromRemaining(burnHours, remaining);
         Assert.Equal(expectedTransitioned, transitioned, precision: 4);
+    }
+
+    [Fact]
+    public void CreateBurnTransitionProperties_SetsBurnHoursViaReflection()
+    {
+        var target = new JsonItemStack
+        {
+            Type = EnumItemClass.Item,
+            Code = new AssetLocation("game:arrowhead-flint")
+        };
+
+        TransitionableProperties props = ItemFlamingArrow.CreateBurnTransitionProperties(12.5, target);
+
+        Assert.Equal(EnumTransitionType.Burn, props.Type);
+        Assert.Same(target, props.TransitionedStack);
+        Assert.Equal(1f, props.TransitionRatio);
+        Assert.Equal(0f, props.FreshHours.avg);
+        Assert.Equal(12.5f, props.TransitionHours.avg);
     }
 }
