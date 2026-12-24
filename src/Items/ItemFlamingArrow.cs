@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 using FlamingArrow.Config;
 using FlamingArrow.Domain;
@@ -18,6 +19,11 @@ public class ItemFlamingArrow : ItemArrow
 
     private static readonly HashSet<string> SupportedMaterialSet = new(ArrowConstants.SupportedMaterials, StringComparer.Ordinal);
     private static readonly HashSet<string> SupportedFuelSet = new(ArrowConstants.SupportedFuels, StringComparer.Ordinal);
+    // Avoid direct field refs: VS 1.22 uses NatFloat and VS 1.23+ uses INatFloat.
+    private static readonly FieldInfo FreshHoursField = typeof(TransitionableProperties).GetField("FreshHours")
+        ?? throw new MissingFieldException(nameof(TransitionableProperties), "FreshHours");
+    private static readonly FieldInfo TransitionHoursField = typeof(TransitionableProperties).GetField("TransitionHours")
+        ?? throw new MissingFieldException(nameof(TransitionableProperties), "TransitionHours");
 
     private TransitionableProperties[]? _burnProps;
 
@@ -126,6 +132,19 @@ public class ItemFlamingArrow : ItemArrow
         return new ItemStack(unlitItem, Math.Max(1, stackSize));
     }
 
+    public static TransitionableProperties CreateBurnTransitionProperties(double burnHours, JsonItemStack targetStack)
+    {
+        var props = new TransitionableProperties
+        {
+            Type = EnumTransitionType.Burn,
+            TransitionedStack = targetStack,
+            TransitionRatio = 1f
+        };
+        FreshHoursField.SetValue(props, NatFloat.createUniform(0f, 0f));
+        TransitionHoursField.SetValue(props, NatFloat.createUniform((float)burnHours, 0f));
+        return props;
+    }
+
     public override TransitionableProperties[] GetTransitionableProperties(IWorldAccessor world, ItemStack itemstack, Entity forEntity)
     {
         if (!IsLitVariant)
@@ -145,14 +164,7 @@ public class ItemFlamingArrow : ItemArrow
 
             _burnProps = new[]
             {
-                new TransitionableProperties
-                {
-                    Type = EnumTransitionType.Burn,
-                    FreshHours = NatFloat.createUniform(0f, 0f),
-                    TransitionHours = NatFloat.createUniform((float)burnHours, 0f),
-                    TransitionedStack = targetStack,
-                    TransitionRatio = 1f
-                }
+                CreateBurnTransitionProperties(burnHours, targetStack)
             };
         }
 
