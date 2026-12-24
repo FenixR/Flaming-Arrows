@@ -26,7 +26,8 @@ public sealed class FlamingArrowConfig
 {
     public Dictionary<string, FuelConfig> Fuels { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public float AutoLightRadius { get; set; } = 2.5f;
-    public float RainExtinguishThreshold { get; set; } = 0.5f;
+    // WeatherSystemBase.GetPrecipitation() returns rainCloudness - 0.5f (range 0..0.5).
+    public float RainExtinguishThreshold { get; set; } = 0.1f;
     public bool EnableBowDrawAutoLight { get; set; } = true;
     public bool AllowIgnitableBlockLighting { get; set; } = true;
     public bool AllowBlockIgnition { get; set; } = true;
@@ -34,7 +35,7 @@ public sealed class FlamingArrowConfig
     public static FlamingArrowConfig CreateDefault() => new FlamingArrowConfig
     {
         AutoLightRadius = 2.5f,
-        RainExtinguishThreshold = 0.5f,
+        RainExtinguishThreshold = 0.1f,
         EnableBowDrawAutoLight = true,
         AllowIgnitableBlockLighting = true,
         AllowBlockIgnition = true,
