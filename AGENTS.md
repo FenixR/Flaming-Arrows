@@ -1,6 +1,6 @@
 # FlamingArrow — Project Instructions
 
-Last update-context: 26-12-23 21:11
+Last update-context: 26-12-27 20:04
 
 ## Identity & Scope
 - **Mod Name:** Flaming Arrow | **Mod ID:** `flamingarrow` | **Namespace:** `FlamingArrow` | **Release:** `v1.0.1` (tagged on `main` at `1516e23`, published on GitHub)
@@ -20,7 +20,7 @@ Last update-context: 26-12-23 21:11
 - **Explicit Domains & Tags:** Prefix all cross-domain asset codes with `game:` or `flamingarrow:`. Arrow item codes MUST start with `arrow-` (`1.22.7` `ItemBow.GetNextArrow`) AND declare `tags: ["arrow"]` (`1.23`).
 - **Harmony Patching & Cleanup:** Patch only `ItemBow.OnHeldInteractStep` explicitly (never `PatchAll(assembly)`), and `Dispose()` MUST call `_harmony?.UnpatchAll(modId)`.
 - **No `despawn` on Mod Projectiles:** Never attach `despawn` behavior to `charredarrow.json` (permanent half-shaft marker) or `flamingarrow.json` (C#-managed 600s despawn only when extinguished).
-- **Lit Item Visuals & Particles:** `*-lit-*` items use glowing `flamingarrow-lit-*` shapes (`glow: 255`) and client-ticked flame/smoke particles when held or dropped; `HeldLightHsv` never counts as an open-fire ignition source.
+- **Lit Item Visuals & Particles:** `*-lit-*` items use glowing `flamingarrow-lit-*` shapes (`glow: 255`) and client-ticked flame/smoke particles when held or dropped; `HeldLightHsv` never counts as an open-fire ignition source. In `FlamingArrowClientModSystem.SpawnPlayerHeldArrowParticles`, right hand uses `player.Pos.Yaw + GameMath.PIHALF` and left hand uses `player.Pos.Yaw - GameMath.PIHALF`.
 - **Mob Sticking & Loot Pool:** Hit arrows embed into mobs (`Collectible = false`) and register `game:arrowhead-{material}` via `EntityBehaviorEmbeddedArrowheads` (`IHarvestableDrops` + `OnEntityDeath` fallback).
 - **World Protections & Ignition:** Require non-null player claims (`world.Claims.TryAccess`) and `World.Config.GetBool("allowFireSpread", true)`; check `GetCombustibleProperties` + `ICombustible` and allow `game:fire` on air or `Replaceable >= 6000` plants.
 - **Config Sync & Total Fire DPS:** Server publishes `flamingarrow.json` to `World.Config` (`flamingarrow.config`) for clients. `FireDotSystem` treats configured DPS (`1.0`/`1.5`/`2.25`) as **total** fire DPS and refreshes `IsOnFire` past 12s for `resin` (`14s`).
@@ -35,6 +35,7 @@ Last update-context: 26-12-23 21:11
 - `dotnet build FlamingArrow.csproj -c Release`
 - `vs_validate_mod` (`version: "stable122"` / `"pre123"`, `buildCode: true`)
 - `vs_run_smoke_test` (`version: "stable122"` / `"pre123"`, `mode: "server"`, `buildCode: true`)
+- `vs_debug_session` (`mode: "client"` / `"multiplayer"`, `version: "pre123"`, `buildCode: true`) for live in-game verification & screenshots
 
 ## Serena Memories
 - `core`, `tech_stack`, `suggested_commands`, `conventions`, `task_completion`, `project_overview`, `design_requirements`, `architecture_decisions`
