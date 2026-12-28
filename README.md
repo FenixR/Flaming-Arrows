@@ -137,3 +137,15 @@ This project uses a split-license model:
 
 - **Code:** All source code (`.cs`, etc.) is licensed under the **GNU LGPL v3**. See [LICENSE-GPL.txt](LICENSE-GPL.txt) and [LICENSE-LGPL.txt](LICENSE-LGPL.txt) for details.
 - **Assets:** All visual and audio assets (shapes, textures, models, sounds) are licensed under **CC BY-NC-SA 4.0**. See [LICENSE_ASSETS_CC4.0.txt](LICENSE_ASSETS_CC4.0.txt) for details.
+
+---
+
+## Change Log
+
+- **1.0.2 (2026-12-28):** Added Survival Handbook guide page; fixed right-hand held arrow particles; added exact 3D DDA in-flight water sweep so fast arrows extinguish passing through water; restricted open-fire bow-draw auto-ignition to exact `fire` blocks (ignoring cold firepits/`fireclay`/`firewood`); preserved invulnerability timers during bonus fire DoT ticks so consecutive lit arrow hits deal normal piercing damage.
+- **1.0.1 (2026-12-23):** Fixed Vintage Story `1.23.0-pre.3` hover crash (`TransitionableProperties` reflection); lowered default `RainExtinguishThreshold` to `0.1` so light rain extinguishes lit arrows; fixed dropped lit-to-unlit visual sync in water (`MarkPathDirty("itemstack")`).
+- **1.0.0 (2026-12-22):** Initial release with `straw`, `linen`+`fat`, and `resin` fuel-wrapped arrows, bow-draw auto-ignition, light emission, flammable block ignition, fire DoT, mob-embedded arrowheads, and charred arrowhead stubs.
+
+---
+
+*Built with LLM assistance (code and assets) and reviewed/tested by FNXR.*

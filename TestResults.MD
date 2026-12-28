@@ -1,15 +1,18 @@
 # Test Results — FlamingArrow
 
-Last updated: `2026-12-28` (`dev` post-manual-testing bug fixes + launcher scripts)
+Last updated: `2026-12-28` (`v1.0.2` released on `main @ 655ccc0`, PR #3)
 
 ## Automated Checks
 
 | Check | Command / Tool | Result |
 | :--- | :--- | :--- |
-| Unit tests | `dotnet test tests/FlamingArrow.Tests/FlamingArrow.Tests.csproj` | **84/84 passed** (0 failed, 0 skipped, 54 ms) |
+| Unit tests | `dotnet test tests/FlamingArrow.Tests/FlamingArrow.Tests.csproj` | **84/84 passed** (0 failed, 0 skipped, 45 ms) |
 | Debug build | `dotnet build FlamingArrow.csproj -c Debug` | **0 warnings, 0 errors** |
 | Release build | `dotnet build FlamingArrow.csproj -c Release` | **0 warnings, 0 errors** (`1.22.7`) |
-| Mod validation | `vs_validate_mod` (`pre123` & `stable122`, post-handbook) | **PASS** (`Files: 148`, `Errors: 0`, `Warnings: 0`) |
+| Mod validation | `vs_validate_mod` (`pre123` & `stable122`, `v1.0.2`) | **PASS** (`0` errors; `3` `MOD-STRAY-SCRIPT` dev launcher warnings, excluded from zip) |
+| Zip smoke test (`1.22.7`) | `vs_run_smoke_test` on `Releases/flamingarrow_1.0.2.zip` (`stable122`) | **PASS** (`0` target errors, `0` target warnings, `0` background errors, `0` crashes) |
+| Zip smoke test (`1.23.0-pre.3`) | `vs_run_smoke_test` on `Releases/flamingarrow_1.0.2.zip` (`pre123`) | **PASS** (`0` target errors, `0` target warnings, `0` background errors, `68` vanilla warnings, `0` crashes) |
+| UB-mode (`dryer` / `crapper` / `mutator`) | Sequential run on `EntityFlamingArrow.cs`, `FireDotSystem.cs`, `IgnitionSourceDetector.cs`, `FlamingArrowClientModSystem.cs` | `dryer`: **0 duplicates**; `crapper`/`mutator`: 0% / `Uncovered` (no `.sln` with `coverlet.collector` yet) |
 
 ## Live In-Game Testing (`vs_debug_session`, Vintage Story `1.23.0-pre.3`)
 

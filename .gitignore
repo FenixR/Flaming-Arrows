@@ -45,6 +45,8 @@ Releases/
 dist/
 target/
 .metrics/
+.coverage
+coverage/
 *.zip
 
 # Workspace Temp / Logs / Reports
@@ -63,7 +65,7 @@ researcher/
 .agents/statusline-*.json
 scratch/
 cache/
-References/
+/References/
 Reports/
 
 # Large Non-Mod Data / Media Dumps (keep *.png for Vintage Story textures)
