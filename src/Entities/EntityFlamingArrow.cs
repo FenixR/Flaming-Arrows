@@ -27,6 +27,10 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
     private const double ExtinguishedDespawnSeconds = 600.0;
     private double _extinguishedAgeSeconds;
     private bool _blockIgnitionChecked;
+    private bool _hasLastPos;
+    private double _lastX;
+    private double _lastY;
+    private double _lastZ;
 
     public bool IsLit
     {
@@ -138,6 +142,89 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
         return blockId == 0 || replaceable >= 6000;
     }
 
+    public static bool PathIntersectsNonLavaLiquid(
+        double startX,
+        double startY,
+        double startZ,
+        double endX,
+        double endY,
+        double endZ,
+        System.Func<int, int, int, bool> isLiquidAt)
+    {
+        int x = (int)Math.Floor(startX);
+        int y = (int)Math.Floor(startY);
+        int z = (int)Math.Floor(startZ);
+
+        if (isLiquidAt(x, y, z))
+        {
+            return true;
+        }
+
+        int endXInt = (int)Math.Floor(endX);
+        int endYInt = (int)Math.Floor(endY);
+        int endZInt = (int)Math.Floor(endZ);
+
+        if (x == endXInt && y == endYInt && z == endZInt)
+        {
+            return false;
+        }
+
+        double dx = endX - startX;
+        double dy = endY - startY;
+        double dz = endZ - startZ;
+
+        int stepX = dx > 0 ? 1 : (dx < 0 ? -1 : 0);
+        int stepY = dy > 0 ? 1 : (dy < 0 ? -1 : 0);
+        int stepZ = dz > 0 ? 1 : (dz < 0 ? -1 : 0);
+
+        double tDeltaX = stepX != 0 ? Math.Abs(1.0 / dx) : double.PositiveInfinity;
+        double tDeltaY = stepY != 0 ? Math.Abs(1.0 / dy) : double.PositiveInfinity;
+        double tDeltaZ = stepZ != 0 ? Math.Abs(1.0 / dz) : double.PositiveInfinity;
+
+        double tMaxX = stepX > 0 ? (x + 1.0 - startX) / dx : (stepX < 0 ? (startX - x) / -dx : double.PositiveInfinity);
+        double tMaxY = stepY > 0 ? (y + 1.0 - startY) / dy : (stepY < 0 ? (startY - y) / -dy : double.PositiveInfinity);
+        double tMaxZ = stepZ > 0 ? (z + 1.0 - startZ) / dz : (stepZ < 0 ? (startZ - z) / -dz : double.PositiveInfinity);
+
+        int maxSteps = Math.Abs(endXInt - x) + Math.Abs(endYInt - y) + Math.Abs(endZInt - z) + 3;
+        for (int i = 0; i < maxSteps && (x != endXInt || y != endYInt || z != endZInt); i++)
+        {
+            if (tMaxX <= tMaxY && tMaxX <= tMaxZ)
+            {
+                if (tMaxX > 1.0)
+                {
+                    break;
+                }
+                x += stepX;
+                tMaxX += tDeltaX;
+            }
+            else if (tMaxY <= tMaxZ)
+            {
+                if (tMaxY > 1.0)
+                {
+                    break;
+                }
+                y += stepY;
+                tMaxY += tDeltaY;
+            }
+            else
+            {
+                if (tMaxZ > 1.0)
+                {
+                    break;
+                }
+                z += stepZ;
+                tMaxZ += tDeltaZ;
+            }
+
+            if (isLiquidAt(x, y, z))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public override bool CanCollect(Entity byEntity)
     {
         if (AttachedEntityId != 0L)
@@ -207,6 +294,11 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
         }
         else
         {
+            _lastX = Pos.X;
+            _lastY = Pos.Y;
+            _lastZ = Pos.Z;
+            _hasLastPos = true;
+
             if (FiredBy == null)
             {
                 long firedById = WatchedAttributes.GetLong("firedBy", 0L);
@@ -242,6 +334,15 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
             beforeCollided = false;
         }
 
+        if (Api.Side == EnumAppSide.Server && IsLit && !Stuck)
+        {
+            if (ItemFlamingArrow.ShouldExtinguishEntity(World, this)
+                || (_hasLastPos && PassedThroughNonLavaLiquid(_lastX, _lastY, _lastZ)))
+            {
+                ExtinguishToUnlit();
+            }
+        }
+
         base.OnGameTick(dt);
 
         if (!Alive || ShouldDespawn)
@@ -253,9 +354,11 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
         {
             if (IsLit)
             {
-                if (ItemFlamingArrow.ShouldExtinguishEntity(World, this))
+                if (ItemFlamingArrow.ShouldExtinguishEntity(World, this)
+                    || (!Stuck && _hasLastPos && PassedThroughNonLavaLiquid(_lastX, _lastY, _lastZ)))
                 {
                     ExtinguishToUnlit();
+                    UpdateLastPos();
                     return;
                 }
 
@@ -273,6 +376,8 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
                     Die(EnumDespawnReason.Removed);
                 }
             }
+
+            UpdateLastPos();
         }
         else if (IsLit)
         {
@@ -294,12 +399,22 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
         if (Api.Side == EnumAppSide.Server && IsLit && !_blockIgnitionChecked && !wasBeforeCollided && beforeCollided)
         {
             _blockIgnitionChecked = true;
+            if (_hasLastPos && PassedThroughNonLavaLiquid(_lastX, _lastY, _lastZ))
+            {
+                ExtinguishToUnlit();
+                return;
+            }
             TryIgniteStruckBlock();
         }
     }
 
     protected override void ImpactOnEntity(Entity target)
     {
+        if (Api.Side == EnumAppSide.Server && IsLit && _hasLastPos && PassedThroughNonLavaLiquid(_lastX, _lastY, _lastZ))
+        {
+            ExtinguishToUnlit();
+        }
+
         bool wasAlive = Alive;
         bool canDamage = wasAlive && Api.Side == EnumAppSide.Server && CanDealDamage(target);
         bool shouldBurn = canDamage && IsLit;
@@ -418,6 +533,31 @@ public class EntityFlamingArrow : EntityProjectile, IProjectile
         Stuck = true;
         Collectible = false;
         Pos.Motion.Set(0.0, 0.0, 0.0);
+    }
+
+    private void UpdateLastPos()
+    {
+        _lastX = Pos.X;
+        _lastY = Pos.Y;
+        _lastZ = Pos.Z;
+        _hasLastPos = true;
+    }
+
+    private bool PassedThroughNonLavaLiquid(double prevX, double prevY, double prevZ)
+    {
+        BlockPos probe = new BlockPos(0, 0, 0, Pos.Dimension);
+        return PathIntersectsNonLavaLiquid(
+            prevX,
+            prevY,
+            prevZ,
+            Pos.X,
+            Pos.Y,
+            Pos.Z,
+            (bx, by, bz) =>
+            {
+                probe.Set(bx, by, bz);
+                return ItemFlamingArrow.IsInNonLavaLiquid(World.BlockAccessor, probe);
+            });
     }
 
     private void SyncLightHsv()

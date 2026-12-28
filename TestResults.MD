@@ -1,12 +1,13 @@
 # Test Results — FlamingArrow
 
-Last updated: `2026-12-28` (`dev` post-merge of `feature/handbook-guide-page` @ `b0f5645`)
+Last updated: `2026-12-28` (`dev` post-manual-testing bug fixes + launcher scripts)
 
 ## Automated Checks
 
 | Check | Command / Tool | Result |
 | :--- | :--- | :--- |
-| Unit tests | `dotnet test tests/FlamingArrow.Tests/FlamingArrow.Tests.csproj` | **72/72 passed** (0 failed, 0 skipped, 172 ms) |
+| Unit tests | `dotnet test tests/FlamingArrow.Tests/FlamingArrow.Tests.csproj` | **84/84 passed** (0 failed, 0 skipped, 54 ms) |
+| Debug build | `dotnet build FlamingArrow.csproj -c Debug` | **0 warnings, 0 errors** |
 | Release build | `dotnet build FlamingArrow.csproj -c Release` | **0 warnings, 0 errors** (`1.22.7`) |
 | Mod validation | `vs_validate_mod` (`pre123` & `stable122`, post-handbook) | **PASS** (`Files: 148`, `Errors: 0`, `Warnings: 0`) |
 
@@ -36,8 +37,11 @@ Last updated: `2026-12-28` (`dev` post-merge of `feature/handbook-guide-page` @ 
 | Embedded arrowhead registration | Pass (`dbg_20261228_042906_96971b`) | `"flamingarrowEmbeddedHeads": ["iron"]` attached to `drifter 233` for `IHarvestableDrops` (`game:arrowhead-iron`) |
 | Survival Handbook guide page | Pass (`dbg_20261228_042242_1c4fd5`) | `Flaming Arrows` (`flamingarrow:guide-flamingarrows`) appears at the top of `GuiDialogSurvivalHandbook` (`Everything` tab) |
 
-## Left for Manual Verification (`ManualTesting.md`)
+## Manual Verification (`ManualTesting.md`)
 
-- Knife-harvesting the dead drifter corpse to pop `game:arrowhead-iron` into inventory.
-- Opening the `Flaming Arrows` handbook entry body text and checking formatting/lang strings.
-- First-/third-person visual check of held particles, glow, sound, and fire spread feel.
+- Signed off by **FNXR** on `2026-12-28` — **10/10** checklist items passed across `1.22.7` and `1.23.0-pre.3`.
+- Bugs found and fixed during manual testing (all re-verified in game):
+  1. `runmoddedgame.ps1` `--addModPath` pointed directly at `bin\Debug` -> fixed by staging into `temp\dev-mods\flamingarrow`; added `runmoddedgame122.ps1` & `runmoddedgame123.ps1`.
+  2. In-flight lit arrows passing through water failed to extinguish -> fixed via exact 3D Amanatides-Woo DDA sweep across persistent `_lastX/_lastY/_lastZ` -> `Pos` in `EntityFlamingArrow`.
+  3. Cold firepits falsely triggered bow-draw auto-ignition -> tightened `IgnitionSourceDetector.IsWorldFireBlock` to exact `"fire"`.
+  4. Consecutive lit arrow hits dealt 0 standard arrow damage while burning -> preserved/restored `ActivityTimers["invulnerable"]` in `FireDotSystem.ApplyTick`.

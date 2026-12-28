@@ -30,16 +30,24 @@ if (-not (Test-Path $DataPath)) {
     New-Item -ItemType Directory -Path $DataPath -Force | Out-Null
 }
 
+$stagedRoot = Join-Path $PSScriptRoot "temp\dev-mods"
+$stagedMod = Join-Path $stagedRoot "flamingarrow"
+if (Test-Path $stagedMod) {
+    Remove-Item -Path $stagedMod -Recurse -Force
+}
+New-Item -ItemType Directory -Path $stagedMod -Force | Out-Null
+Copy-Item -Path (Join-Path $ModPath "*") -Destination $stagedMod -Recurse -Force
+
 $argsList = @(
     "--dataPath=`"$DataPath`"",
-    "--addModPath=`"$ModPath`""
+    "--addModPath=`"$stagedRoot`""
 )
 
 Write-Host "Note: LLM debug sessions ran with keepWorld=false (ephemeral), so they are not persisted in Saves/." -ForegroundColor Yellow
 Write-Host "Launching Vintage Story:" -ForegroundColor Green
 Write-Host "  Exe:     $GameExe"
 Write-Host "  Data:    $DataPath"
-Write-Host "  ModPath: $ModPath"
+Write-Host "  ModPath: $stagedRoot (staged from $ModPath)"
 
 if ($NoWait) {
     Start-Process -FilePath $GameExe -ArgumentList $argsList
