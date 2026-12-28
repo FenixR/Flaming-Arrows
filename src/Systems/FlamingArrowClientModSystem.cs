@@ -85,14 +85,14 @@ public sealed class FlamingArrowClientModSystem : ModSystem
         if (rightLit)
         {
             Vec3d rightPos = eyePos.AheadCopy(0.55, player.Pos.Pitch, player.Pos.Yaw)
-                .AheadCopy(0.22, 0f, player.Pos.Yaw - GameMath.PIHALF);
+                .AheadCopy(0.22, 0f, player.Pos.Yaw + GameMath.PIHALF);
             SpawnHeldOrGroundFlame(world, rightPos);
         }
 
         if (leftLit)
         {
             Vec3d leftPos = eyePos.AheadCopy(0.55, player.Pos.Pitch, player.Pos.Yaw)
-                .AheadCopy(0.22, 0f, player.Pos.Yaw + GameMath.PIHALF);
+                .AheadCopy(0.22, 0f, player.Pos.Yaw - GameMath.PIHALF);
             SpawnHeldOrGroundFlame(world, leftPos);
         }
     }
