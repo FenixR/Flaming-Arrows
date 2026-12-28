@@ -10,7 +10,8 @@
   <li><strong>Manual &amp; bow-draw ignition:</strong> Right-click a lit torch, firepit, or open fire with a wrapped arrow—or draw a bow with an offhand torch or near a fire source (2.5-block radius).</li>
   <li><strong>Dynamic light &amp; particles:</strong> Lit arrows glow in hand, when dropped, in flight, and while stuck in surfaces with flame, smoke, and ember particles.</li>
   <li><strong>Persistent burn timers &amp; charred stubs:</strong> Burn durations are anchored to the vanilla torch (48 in-game hours) and persist across inventory, pickups, and chunk reloads. Exhausted arrows leave behind a permanent charred half-shaft stub you can pick up to recover the vanilla arrowhead.</li>
-  <li><strong>Fire &amp; weather interactions:</strong> Water and heavy sky-exposed rain extinguish lit arrows back to unlit. Lit impacts ignite firepits, pit kilns, campfires, wood, leaves, and tall grass—while respecting land claims and <code>allowFireSpread</code>.</li>
+  <li><strong>Fire &amp; weather interactions:</strong> Water (including arrows shot straight through water) and sky-exposed rain extinguish lit arrows back to unlit. Lit impacts ignite firepits, pit kilns, campfires, wood, leaves, and tall grass—while respecting land claims and <code>allowFireSpread</code>.</li>
+  <li><strong>In-game Handbook guide:</strong> Includes a <em>Flaming Arrows</em> Survival Handbook page detailing crafting, fuel tiers, ignition, extinguishing, and arrowhead recovery.</li>
   <li><strong>Enemy fire DoT &amp; embedded arrowheads:</strong> Preserves full vanilla piercing damage and ballistics while applying fuel-scaled fire damage over time. Surviving arrows stick into enemies (cannot be recovered as full arrows) and add their arrowhead to the creature's harvest/death loot pool.</li>
   <li><strong>Gravity on support break:</strong> Stuck arrows fall when the block holding them is mined.</li>
 </ul>
@@ -60,7 +61,7 @@
 <h2>How It Works</h2>
 <ul>
   <li><strong>Before shooting:</strong> Held lit arrows emit dimmer light than a torch and never act as an open-fire source to ignite blocks. Burn time continues ticking while held or stored in your inventory.</li>
-  <li><strong>In caves &amp; builds:</strong> Lit stuck arrows never despawn while burning. When extinguished by water or heavy rain, they revert to unlit arrows with a standard 600-second despawn timer.</li>
+  <li><strong>In caves &amp; builds:</strong> Lit stuck arrows never despawn while burning. When extinguished by water or rain, they revert to unlit arrows with a standard 600-second despawn timer.</li>
   <li><strong>Against enemies:</strong> Applying fire DoT upgrades weaker burns instead of overwriting stronger ones (resin's 14 s burn stays lit past vanilla's 12 s fire timeout).</li>
   <li><strong>Claim &amp; world safety:</strong> Igniting firepits/pit kilns requires <code>Use</code> claim permission; igniting flammable blocks requires <code>BuildOrBreak</code> permission and <code>allowFireSpread</code> enabled.</li>
 </ul>
@@ -70,7 +71,7 @@
 <ul>
   <li><code>Fuels.{straw,linen,resin}</code> — <code>BurnHours</code>, <code>LightHsv</code>, <code>HeldLightHsv</code>, <code>DotDurationSeconds</code>, and <code>DotDamagePerSecond</code>.</li>
   <li><code>AutoLightRadius</code> (default <code>2.5</code>, range <code>0.5–8.0</code>) — Distance from a fire source to auto-light arrows while drawing a bow.</li>
-  <li><code>RainExtinguishThreshold</code> (default <code>0.5</code>, range <code>0.05–1.0</code>) — Precipitation threshold to extinguish sky-exposed arrows.</li>
+  <li><code>RainExtinguishThreshold</code> (default <code>0.1</code>, range <code>0.05–1.0</code>) — Precipitation threshold (<code>0.0–0.5</code> scale) to extinguish sky-exposed arrows.</li>
   <li><code>EnableBowDrawAutoLight</code> (default <code>true</code>) — Toggle automatic bow-draw ignition.</li>
   <li><code>AllowIgnitableBlockLighting</code> (default <code>true</code>) — Toggle lighting firepits, pit kilns, and campfires.</li>
   <li><code>AllowBlockIgnition</code> (default <code>true</code>) — Toggle igniting flammable world blocks.</li>
