@@ -23,7 +23,7 @@ Run during `/update-context` Step 20 before committing `chore/update-context`. D
    - Fetch `https://mods.vintagestory.at/flamingarrow` (or ask the user if the link changes/is unavailable) and diff the live version, description, Change Log, and supported game tags against local `moddb-page.html` and `modinfo.json`. Report any drift concisely; never auto-upload.
 
 3. **Public Privacy Audit**
-   - Search tracked/public files (`README.md`, `moddb-page.html`, `modinfo.json`, `SPECS.md`, `assets/`, `src/`) for `Daniel` — public metadata must use `FNXR`.
+   - Search tracked/public files (`README.md`, `moddb-page.html`, `modinfo.json`, `SPECS.md`, `assets/`, `src/`) for personal real names or emails — public metadata must use `FNXR`.
    - Confirm `docs/` is gitignored and `moddb-page.html` remains at repo root.
 
 4. **Release Zip & Supported Game `Data\Mods` Sync**

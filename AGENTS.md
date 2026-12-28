@@ -24,7 +24,7 @@ Last update-context: 26-12-28 16:48
 - **Fire DoT (`BR-18`):** Snapshot/restore `entity.ActivityTimers["invulnerable"]` around bonus DoT `ReceiveDamage`.
 - **Held Particles:** Right hand uses `Yaw + GameMath.PIHALF`; left hand uses `Yaw - GameMath.PIHALF`.
 - **World Protections:** Require `world.Claims.TryAccess` and `World.Config.GetBool("allowFireSpread", true)`.
-- **Author & Docs:** Always `FNXR` (never `Daniel`) in public metadata. Keep `docs/` local-only (gitignored) and `moddb-page.html` at root.
+- **Author & Docs:** Always `FNXR` (never a personal real name) in public metadata. Keep `docs/` local-only (gitignored) and `moddb-page.html` at root.
 - **Packaging:** Build `Releases/flamingarrow_<ver>.zip` cleanly from `bin\Release` (never raw `vs_package_mod` at repo root).
 - **Git Push Policy:** Only push `main` and `dev` (plus single release tags/Releases on `main`); everything else via PR.
 - **Vanilla APIs:** Inspect live with `vsmodtoolkit` (`vs_search_assets`, `vs_read_asset`, `vs_search_api`, `vs_decompile_type`).

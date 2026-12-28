@@ -54,6 +54,9 @@ temp/
 logs/
 reports/
 
+# Local dev launchers
+runmoddedgame*.ps1
+
 # Context, Notes & Tooling State
 _notes/
 docs/
