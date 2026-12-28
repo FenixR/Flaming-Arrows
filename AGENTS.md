@@ -1,17 +1,17 @@
 # FlamingArrow — Project Instructions
 
-Last update-context: 26-12-27 20:04
+Last update-context: 26-12-28 00:35
 
 ## Identity & Scope
 - **Mod Name:** Flaming Arrow | **Mod ID:** `flamingarrow` | **Namespace:** `FlamingArrow` | **Release:** `v1.0.1` (tagged on `main` at `1516e23`, published on GitHub)
 - **Repository & License:** [FenixR/Flaming-Arrows](https://github.com/FenixR/Flaming-Arrows) | Split license: **GNU LGPL v3** (code) / **CC BY-NC-SA 4.0** (assets)
 - **Architecture:** Approach A (`flamingarrow:arrow-*` items, `EntityFlamingArrow`, `EntityCharredArrow`, `EntityBehaviorEmbeddedArrowheads`, 1 Harmony postfix on `ItemBow.OnHeldInteractStep`).
-- **Single Source of Truth:** [SPECS.md](SPECS.md) (`Status: Approved`) | **Docs:** [README.md](README.md), [moddb-page.html](moddb-page.html)
+- **Single Source of Truth:** [SPECS.md](SPECS.md) (`Status: Approved`) | **Docs:** [README.md](README.md), [moddb-page.html](moddb-page.html), [ManualTesting.md](ManualTesting.md), [TestResults.MD](TestResults.MD)
 
 ## Tech Stack & Paths
 - **Target:** Vintage Story `1.22.7` (`stable122`, `L:\Vintage Story\Vintagestory1.22`), `.NET 10.0` (`net10.0`), `0Harmony`, `xUnit`.
 - **Portability:** `1.23.0-pre.3` (`pre123`, `L:\Vintage Story\VintagestoryPre1.23.0`) verified clean (`vs_validate_mod` + `vs_run_smoke_test`).
-- **Layout:** `src/` (`Config/`, `Domain/`, `Items/`, `Entities/`, `Systems/`), `assets/flamingarrow/` (`itemtypes/`, `entities/`, `shapes/`, `recipes/`, `lang/`), `tests/FlamingArrow.Tests/` (72 tests).
+- **Layout:** `src/` (`Config/`, `Domain/`, `Items/`, `Entities/`, `Systems/`), `assets/flamingarrow/` (`config/handbook/`, `itemtypes/`, `entities/`, `shapes/`, `recipes/`, `lang/`), `tests/FlamingArrow.Tests/` (72 tests), `runmoddedgame.ps1`.
 - **Discovery Tools:** Repowise (`.repowise/`) & Graphify (`graphify-out/graph.json`) initialized with git hooks.
 
 ## Project Gotchas & Invariants
