@@ -108,7 +108,7 @@ Default burn durations are anchored to vanilla `survival:blocktypes/wood/torch.j
 All balancing values live in `ModConfig/flamingarrow.json` (loaded server-side, created with defaults if missing, clamped to safe bounds on load):
 - `Fuels.{straw,linen,resin}`: `BurnHours` (`> 0.05`), `LightHsv` (`byte[3]`, `V` in `1..31`), `HeldLightHsv` (`byte[3]`, `V` in `0..31`; defaults `[4, 4, 8]`, `[4, 4, 10]`, `[4, 4, 11]` so held lit arrows emit dimmer light than torches), `DotDurationSeconds` (`>= 0`), `DotDamagePerSecond` (`>= 0`).
 - `AutoLightRadius`: `2.5` blocks (`0.5..8.0`).
-- `RainExtinguishThreshold`: `0.5` (`0.05..1.0`).
+- `RainExtinguishThreshold`: `0.1` (`0.05..1.0`; matches `WeatherSystemBase.GetPrecipitation()` `0.0`–`0.5` scale).
 - `EnableBowDrawAutoLight`: `true`.
 - `AllowIgnitableBlockLighting`: `true` (firepits, pit kilns, campfires).
 - `AllowBlockIgnition`: `true` (flammable world blocks).
@@ -128,7 +128,7 @@ Holding an unlit wrapped arrow (`flamingarrow:arrow-{fuel}-unlit-{material}`) an
 
 A single Harmony postfix on `ItemBow.OnHeldInteractStep` (guarded by `config.EnableBowDrawAutoLight`) detects if the player is drawing a bow with an unlit `flamingarrow:arrow-*` queued next (`GetNextArrow`).
 
-- **EARS-05.1:** `WHEN` `ItemBow.OnHeldInteractStep` runs on a player whose next arrow is `flamingarrow:arrow-{fuel}-unlit-{material}` AND (`LeftHandItemSlot` contains a lit `BlockTorch` / `has-open-fire` item OR an active ignition block exists within `config.AutoLightRadius` of the player), `the system SHALL` flag the draw as auto-lit, play `sounds/torch-ignite` once per draw, and spawn client flame particles near the bow.
+- **EARS-05.1:** `WHEN` `ItemBow.OnHeldInteractStep` runs on a player whose next arrow is `flamingarrow:arrow-{fuel}-unlit-{material}` AND (`LeftHandItemSlot` contains a lit `BlockTorch` / `has-open-fire` item OR an active ignition block exists within `config.AutoLightRadius` of the player — exact `fire` block path or `IIgnitable.OnTryIgniteStack != NotIgnitable`; cold/extinct firepits, `fireclay`, `firewood`, and unlit torches `SHALL NOT` match), `the system SHALL` flag the draw as auto-lit, play `sounds/torch-ignite` once per draw, and spawn client flame particles near the bow.
 - **EARS-05.2:** `WHEN` the bow is released (`EntityFlamingArrow.PreInitialize()`) and either the consumed arrow was already `lit` OR the draw was flagged auto-lit (re-verified server-side against offhand lit torch or nearby fire source), `the system SHALL` initialize `EntityFlamingArrow` in the lit state (`isLit = true`).
 - **EARS-05.3:** `WHEN` the mod unloads (`Dispose()`), `the system SHALL` call `harmony?.UnpatchAll(Mod.Info.ModID)` so no patches leak across singleplayer world reloads.
 
@@ -156,7 +156,7 @@ Extinguish condition:
 2. Position is sky-exposed (`Pos.Y >= BlockAccessor.GetRainMapHeightAt((int)Pos.X, (int)Pos.Z)`) **AND** `WeatherSystemBase.GetPrecipitation(Pos.XYZ) >= config.RainExtinguishThreshold`.
 
 - **EARS-08.1:** `WHEN` a lit arrow item is held (`OnHeldIdle`) or dropped (`OnGroundIdle`) and the extinguish condition is met on the server, `the system SHALL` play `sounds/effect/extinguish` and replace the stack with `flamingarrow:arrow-{fuel}-unlit-{material}`.
-- **EARS-08.2:** `WHEN` a lit `EntityFlamingArrow` (in flight or stuck) meets the extinguish condition on the server, `the system SHALL` play `sounds/effect/extinguish`, set `isLit = false`, clear `LightHsv = null`, update `ProjectileStack` to `flamingarrow:arrow-{fuel}-unlit-{material}`, and start a 600-second despawn countdown so extinguished unlit arrows despawn like normal arrows.
+- **EARS-08.2:** `WHEN` a lit `EntityFlamingArrow` (in flight or stuck) meets the extinguish condition on the server — including swept-path intersection across non-lava liquid blocks between persistent tick-to-tick positions via exact 3D DDA (checked before `IsColliding` and `ImpactOnEntity`, because `EntityBehaviorPassivePhysics` runs on the 60 Hz physics loop outside `OnGameTick`), `the system SHALL` play `sounds/effect/extinguish`, set `isLit = false`, clear `LightHsv = null`, update `ProjectileStack` to `flamingarrow:arrow-{fuel}-unlit-{material}`, and start a 600-second despawn countdown so extinguished unlit arrows despawn like normal arrows.
 
 ### `BR-09` — Surface Sticking, Dynamic Light & Chunk Persistence
 
@@ -181,7 +181,7 @@ Extinguish condition:
 - **EARS-12.1:** `WHEN` a lit `EntityFlamingArrow` hits a valid target (`CanDealDamage(target) == true`) on the server, `the system SHALL` apply normal piercing damage via `base.ImpactOnEntity(target)`, register/refresh a `FireDotSystem` entry using the fuel tier's `DotDurationSeconds` and `DotDamagePerSecond` (regardless of whether `breakChanceOnImpact` destroys the arrow), embed visually into the target if the arrow survives impact (`Collectible = false`, non-recoverable as a full arrow), and record `game:arrowhead-{material}` in the target's harvestable/death loot pool (`EntityBehaviorEmbeddedArrowheads`).
 - **EARS-12.2:** `IF` the target already has an active `FireDotSystem` entry, `THEN` `the system SHALL` set remaining duration to `max(existingRemaining, newDuration)` and DPS to `max(existingDps, newDps)` (never downgrading a stronger burn).
 - **EARS-12.3:** `DotDamagePerSecond` (`1.0` / `1.5` / `2.25`) represents **total** fire DPS. `WHILE` a target has an active `FireDotSystem` entry:
-  - `IF` `dps >= 0.5f`, `THEN` `the system SHALL` keep `target.IsOnFire = true` (re-igniting/refreshing `OnFireBeginTotalMs` before vanilla's 12 s timeout for longer burns like `resin`'s 14 s) and apply `max(0, dps - 0.5f)` bonus `EnumDamageType.Fire` DPS every `0.5 s` on top of vanilla `Entity.ApplyFireDamage`'s `0.5` DPS.
+  - `IF` `dps >= 0.5f`, `THEN` `the system SHALL` keep `target.IsOnFire = true` (re-igniting/refreshing `OnFireBeginTotalMs` before vanilla's 12 s timeout for longer burns like `resin`'s 14 s) and apply `max(0, dps - 0.5f)` bonus `EnumDamageType.Fire` DPS every `0.5 s` on top of vanilla `Entity.ApplyFireDamage`'s `0.5` DPS. Bonus DoT ticks `SHALL` preserve/restore the target's prior `invulnerable` activity timer so consecutive arrow hits continue to deal full piercing damage.
   - `IF` `dps < 0.5f` (including `0`), `THEN` `the system SHALL NOT` set `target.IsOnFire = true` (to prevent vanilla's `0.5` DPS) and instead apply `dps` directly while letting `FlamingArrowClientModSystem` render fire particles.
   - `IF` `!target.Alive` or target enters non-lava water, `THEN` `the system SHALL` remove the DoT entry and set `target.IsOnFire = false`.
 

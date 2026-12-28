@@ -48,4 +48,18 @@ public class IgnitionSourceDetectorTests
 
         Assert.Equal(expected, actual);
     }
+
+    [Theory]
+    [InlineData("fire", true)]
+    [InlineData("firepit-cold", false)]
+    [InlineData("firepit-extinct", false)]
+    [InlineData("firepit-construct1", false)]
+    [InlineData("firepit-lit", false)]
+    [InlineData("fireclay", false)]
+    [InlineData("firewood", false)]
+    [InlineData(null, false)]
+    public void IsWorldFireBlock_MatchesOnlyFireBlock(string? codePath, bool expected)
+    {
+        Assert.Equal(expected, IgnitionSourceDetector.IsWorldFireBlock(codePath));
+    }
 }

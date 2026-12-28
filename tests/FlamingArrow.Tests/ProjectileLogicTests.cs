@@ -82,4 +82,50 @@ public class ProjectileLogicTests
 
         Assert.Equal(BlockIgnitionAction.None, action);
     }
+
+    [Fact]
+    public void PathIntersectsNonLavaLiquid_DetectsWaterBlockSkippedBetweenTicks()
+    {
+        // Arrow tunnels from x=0.2 to x=3.8 in a single tick across water at (2, 10, 0)
+        bool hit = EntityFlamingArrow.PathIntersectsNonLavaLiquid(
+            0.2, 10.5, 0.5,
+            3.8, 10.5, 0.5,
+            (x, y, z) => x == 2 && y == 10 && z == 0);
+
+        Assert.True(hit);
+    }
+
+    [Fact]
+    public void PathIntersectsNonLavaLiquid_DetectsThinDiagonalCornerGraze()
+    {
+        // Segment passes diagonally through only the corner of voxel (1, 10, 1) for ~0.04 blocks
+        bool hit = EntityFlamingArrow.PathIntersectsNonLavaLiquid(
+            0.95, 10.5, 1.08,
+            1.08, 10.5, 0.95,
+            (x, y, z) => x == 1 && y == 10 && z == 1);
+
+        Assert.True(hit);
+    }
+
+    [Fact]
+    public void PathIntersectsNonLavaLiquid_DetectsWaterAtVeryHighSpeed()
+    {
+        bool hit = EntityFlamingArrow.PathIntersectsNonLavaLiquid(
+            0.1, 10.5, 0.5,
+            50.9, 10.5, 0.5,
+            (x, y, z) => x == 27 && y == 10 && z == 0);
+
+        Assert.True(hit);
+    }
+
+    [Fact]
+    public void PathIntersectsNonLavaLiquid_ReturnsFalseWhenPathMissesWater()
+    {
+        bool hit = EntityFlamingArrow.PathIntersectsNonLavaLiquid(
+            0.2, 11.5, 0.5,
+            3.8, 11.5, 0.5,
+            (x, y, z) => x == 2 && y == 10 && z == 0);
+
+        Assert.False(hit);
+    }
 }
