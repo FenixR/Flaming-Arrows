@@ -65,6 +65,11 @@ public static class IgnitionSourceDetector
             hasOpenFireTag);
     }
 
+    public static bool IsWorldFireBlock(string? codePath)
+    {
+        return string.Equals(codePath, "fire", StringComparison.OrdinalIgnoreCase);
+    }
+
     public static bool HasNearbyIgnitionBlock(IWorldAccessor? world, EntityAgent? byEntity, float radius, ItemStack? probeStack = null)
     {
         if (world == null || byEntity == null || radius <= 0f)
@@ -97,7 +102,7 @@ public static class IgnitionSourceDetector
                         continue;
                     }
 
-                    if (block.Code != null && block.Code.PathStartsWith("fire"))
+                    if (block.Code != null && IsWorldFireBlock(block.Code.Path))
                     {
                         return true;
                     }

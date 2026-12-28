@@ -119,6 +119,8 @@ public sealed class FireDotSystem
         if (bonusDamage > 0f)
         {
             Entity? cause = causeEntityId.HasValue ? _sapi.World.GetEntityById(causeEntityId.Value) : null;
+            bool hadInvuln = entity.ActivityTimers.TryGetValue("invulnerable", out long prevInvulnMs);
+
             entity.ReceiveDamage(new DamageSource
             {
                 Source = EnumDamageSource.Internal,
@@ -127,6 +129,16 @@ public sealed class FireDotSystem
                 CauseEntity = cause,
                 IgnoreInvFrames = true
             }, bonusDamage);
+
+            // Prevent 500ms bonus fire DoT ticks from locking mobs into permanent invulnerability frames
+            if (!hadInvuln)
+            {
+                entity.ActivityTimers.Remove("invulnerable");
+            }
+            else if (entity.ActivityTimers.ContainsKey("invulnerable"))
+            {
+                entity.ActivityTimers["invulnerable"] = prevInvulnMs;
+            }
         }
     }
 }
