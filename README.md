@@ -3,7 +3,7 @@
 Craftable fuel-wrapped flaming arrows for **Vintage Story** with dynamic light, manual & bow-draw ignition, firepit/block ignition, fuel-scaled enemy fire DoT, embedded mob arrowheads, and permanent charred stubs.
 
 - **Mod ID:** `flamingarrow`
-- **Version:** `1.0.1`
+- **Version:** `1.0.2`
 - **Game Version:** Vintage Story `1.22.7` (`net10.0`) — verified compatible with `1.23.0-pre.3`
 - **Side:** Universal (server + client; clean 1.23 side isolation)
 - **Author:** FNXR
@@ -23,9 +23,11 @@ Craftable fuel-wrapped flaming arrows for **Vintage Story** with dynamic light, 
   - Burn timers use in-game calendar hours (anchored to the vanilla torch's 48h burn time) and persist across inventory/entity pickups and chunk unload/reload.
   - Stuck lit arrows never despawn while burning. When fuel runs out, they leave behind a permanent charred half-shaft stub (`flamingarrow:charredarrow-{material}`) that returns `1× game:arrowhead-{material}` when collected.
 - **World & weather interactions:**
-  - Water and sky-exposed heavy rain (`precipitation >= 0.5`) extinguish lit arrows back to unlit (extinguished arrow entities use a 600s despawn timer).
+  - Water (including fast in-flight arrows passing through water) and sky-exposed rain (`precipitation >= 0.1`) extinguish lit arrows back to unlit (extinguished arrow entities use a 600s despawn timer).
   - Lit impacts ignite `IIgnitable` blocks (firepits, pit kilns, campfires) and flammable world blocks (wood, logs, planks, leaves, plants, tallgrass, `ICombustible`), respecting server land claims (`Use` / `BuildOrBreak`) and `allowFireSpread`.
   - Stuck arrows fall under gravity if their supporting block is broken.
+- **In-game Survival Handbook:**
+  - Includes a **Flaming Arrows** guide page (`flamingarrow:guide-flamingarrows`) covering recipes, fuel tiers, ignition, extinguishing, and mob looting.
 - **Combat & mob loot pool:**
   - Full vanilla piercing damage, velocity, gravity, and `breakChanceOnImpact` are preserved.
   - Hit enemies catch fire for fuel-scaled **total** fire DPS and duration.
@@ -78,7 +80,7 @@ The server automatically creates `ModConfig/flamingarrow.json` on first run and 
     }
   },
   "AutoLightRadius": 2.5,
-  "RainExtinguishThreshold": 0.5,
+  "RainExtinguishThreshold": 0.1,
   "EnableBowDrawAutoLight": true,
   "AllowIgnitableBlockLighting": true,
   "AllowBlockIgnition": true
@@ -88,7 +90,7 @@ The server automatically creates `ModConfig/flamingarrow.json` on first run and 
 | Option | Default | Range | Description |
 | :--- | :---: | :---: | :--- |
 | `AutoLightRadius` | `2.5` | `0.5–8.0` | Block radius around the player for bow-draw auto-ignition. |
-| `RainExtinguishThreshold` | `0.5` | `0.05–1.0` | Minimum precipitation required to extinguish sky-exposed arrows. |
+| `RainExtinguishThreshold` | `0.1` | `0.05–1.0` | Minimum precipitation (`0.0–0.5` scale) required to extinguish sky-exposed arrows. |
 | `EnableBowDrawAutoLight` | `true` | bool | Auto-light unlit wrapped arrows when drawing a bow near fire or with an offhand torch. |
 | `AllowIgnitableBlockLighting` | `true` | bool | Allow lit impacts to light `IIgnitable` blocks (firepits, pit kilns, campfires). |
 | `AllowBlockIgnition` | `true` | bool | Allow lit impacts to ignite flammable world blocks (respects `allowFireSpread` and claims). |
@@ -97,7 +99,7 @@ The server automatically creates `ModConfig/flamingarrow.json` on first run and 
 
 ## Installation
 
-1. Download `flamingarrow_1.0.1.zip` from Releases (or the Vintage Story Mod DB).
+1. Download `flamingarrow_1.0.2.zip` from Releases (or the Vintage Story Mod DB).
 2. Drop the zip into your Vintage Story `Mods` folder (do **not** unzip it).
 3. Launch the game and enable **Flaming Arrow** in Mod Manager (required on both server and client for multiplayer).
 
@@ -111,7 +113,7 @@ Requires the **.NET 10.0 SDK** and a Vintage Story `1.22.7` installation.
 # Set Vintage Story path if not at the default location
 $env:VINTAGE_STORY = "C:\Path\To\Vintagestory"
 
-# Run unit tests (69 tests)
+# Run unit tests (84 tests)
 dotnet test tests/FlamingArrow.Tests/FlamingArrow.Tests.csproj
 
 # Build Release DLL

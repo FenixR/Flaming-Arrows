@@ -40,5 +40,5 @@ Launch command:
 
 - Tester: FNXR
 - Date: 28 12 2026
-- Version / Commit:  1.0.1
+- Version / Commit: 1.0.2 (re-verified post manual-test fixes)
 - Notes / Issues found:
