@@ -33,10 +33,18 @@ Run during `/update-context` Step 20 before committing `chore/update-context`. D
      - `L:\Vintage Story\VintagestoryPre1.23.0\Data\Mods`
      Ensure `Data\Mods` exists, remove older `flamingarrow_*.zip` / `flamingarrow_*.zipdisabled` files, and copy `Releases/flamingarrow_<version>.zip`.
 
-5. **Manual Testing In-Place Update**
+5. **GitHub Configuration & Security Check (Read-Only)**
+   - Run read-only `gh api` checks against `FenixR/Flaming-Arrows` (gracefully warn if `gh` is unavailable or unauthenticated):
+     - Confirm `visibility: "public"`, `default_branch: "main"`, `topics` non-empty, `delete_branch_on_merge: true`, and `allow_merge_commit: true`.
+     - Confirm `security_and_analysis` has `secret_scanning`, `secret_scanning_push_protection`, and `dependabot_security_updates` set to `enabled`.
+     - Confirm `vulnerability-alerts` returns `204`, `private-vulnerability-reporting` returns `enabled: true`, and an active ruleset targets `~DEFAULT_BRANCH` (flag duplicate rulesets).
+     - Confirm `SECURITY.md`, `.github/dependabot.yml`, and `.github/workflows/ci.yml` exist in the repo.
+   - Report any drift concisely; never mutate GitHub settings during `/update-context`.
+
+6. **Manual Testing In-Place Update**
    - When `modinfo.json` version changes or features are modified, update `ManualTesting.md` in place: add checks for new behavior and mark touched items for re-verification.
 
-6. **Read-Only Reminders**
+7. **Read-Only Reminders**
    - Flag pending ModDB upload (if local version > live ModDB version).
    - List any pending `_notes/handoff-*.md` files.
    - Flag stale remote `origin/release/*` branches for manual deletion (`git_guard.py` blocks ref deletion).

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate modinfo and JSON assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $modinfo = Get-Content -Raw 'modinfo.json' | ConvertFrom-Json
+          foreach ($field in @('type', 'modid', 'name', 'version', 'authors', 'side', 'dependencies')) {
+            if ($null -eq $modinfo.$field -or "$($modinfo.$field)" -eq '') {
+              throw "modinfo.json missing required field: $field"
+            }
+          }
+          $jsonFiles = Get-ChildItem -Path 'assets' -Filter '*.json' -Recurse -File
+          foreach ($file in $jsonFiles) {
+            try {
+              Get-Content -Raw $file.FullName | ConvertFrom-Json | Out-Null
+            } catch {
+              throw "Invalid JSON in $($file.FullName): $_"
+            }
+          }
+          Write-Host "Validated modinfo.json ($($modinfo.modid) v$($modinfo.version)) and $($jsonFiles.Count) asset JSON files."
+
+      - name: Verify no bundled game binaries and Private=false refs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $forbidden = Get-ChildItem -Recurse -File -Include 'VintagestoryAPI.dll', 'VSEssentials.dll', 'VSSurvivalMod.dll', '0Harmony.dll', 'Vintagestory*.exe' |
+            Where-Object { $_.FullName -notmatch '\\(bin|obj|temp|Releases)\\' }
+          if ($forbidden) {
+            throw "Forbidden game binaries tracked/present: $($forbidden.FullName -join ', ')"
+          }
+          [xml]$csproj = Get-Content -Raw 'FlamingArrow.csproj'
+          $badRefs = $csproj.Project.ItemGroup.Reference | Where-Object { $_ -and $_.Private -ne 'false' }
+          if ($badRefs) {
+            throw "FlamingArrow.csproj has Reference entries without <Private>false</Private>: $($badRefs.Include -join ', ')"
+          }
+          Write-Host "No bundled game binaries found and all FlamingArrow.csproj references use <Private>false</Private>."
+
+      - name: Note on .NET build/test
+        shell: pwsh
+        run: |
+          Write-Host "Full dotnet build/test requires a local Vintage Story installation (VintagestoryAPI.dll) and is run locally."
