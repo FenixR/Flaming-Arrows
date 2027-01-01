@@ -45,12 +45,18 @@ Releases/
 dist/
 target/
 .metrics/
+.coverage
+coverage/
 *.zip
 
 # Workspace Temp / Logs / Reports
 temp/
 logs/
 reports/
+moddb/changelogs/
+
+# Local dev launchers
+runmoddedgame*.ps1
 
 # Context, Notes & Tooling State
 _notes/
@@ -63,7 +69,7 @@ researcher/
 .agents/statusline-*.json
 scratch/
 cache/
-References/
+/References/
 Reports/
 
 # Large Non-Mod Data / Media Dumps (keep *.png for Vintage Story textures)

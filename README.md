@@ -3,8 +3,8 @@
 Craftable fuel-wrapped flaming arrows for **Vintage Story** with dynamic light, manual & bow-draw ignition, firepit/block ignition, fuel-scaled enemy fire DoT, embedded mob arrowheads, and permanent charred stubs.
 
 - **Mod ID:** `flamingarrow`
-- **Version:** `1.0.2`
-- **Game Version:** Vintage Story `1.22.7` (`net10.0`) — verified compatible with `1.23.0-pre.3`
+- **Version:** `1.0.3`
+- **Game Version:** Vintage Story `1.22.8` (`net10.0`) — verified compatible with `1.23.0-rc.1`
 - **Side:** Universal (server + client; clean 1.23 side isolation)
 - **Author:** FNXR
 
@@ -99,7 +99,7 @@ The server automatically creates `ModConfig/flamingarrow.json` on first run and 
 
 ## Installation
 
-1. Download `flamingarrow_1.0.2.zip` from Releases (or the Vintage Story Mod DB).
+1. Download `flamingarrow_1.0.3.zip` from Releases (or the Vintage Story Mod DB).
 2. Drop the zip into your Vintage Story `Mods` folder (do **not** unzip it).
 3. Launch the game and enable **Flaming Arrow** in Mod Manager (required on both server and client for multiplayer).
 
@@ -113,7 +113,7 @@ Requires the **.NET 10.0 SDK** and a Vintage Story `1.22.7` installation.
 # Set Vintage Story path if not at the default location
 $env:VINTAGE_STORY = "C:\Path\To\Vintagestory"
 
-# Run unit tests (84 tests)
+# Run unit tests (86 tests; 4 opt-in InGame tests skipped by default)
 dotnet test tests/FlamingArrow.Tests/FlamingArrow.Tests.csproj
 
 # Build Release DLL
@@ -137,3 +137,16 @@ This project uses a split-license model:
 
 - **Code:** All source code (`.cs`, etc.) is licensed under the **GNU LGPL v3**. See [LICENSE-GPL.txt](LICENSE-GPL.txt) and [LICENSE-LGPL.txt](LICENSE-LGPL.txt) for details.
 - **Assets:** All visual and audio assets (shapes, textures, models, sounds) are licensed under **CC BY-NC-SA 4.0**. See [LICENSE_ASSETS_CC4.0.txt](LICENSE_ASSETS_CC4.0.txt) for details.
+
+---
+
+## Change Log
+
+- **1.0.3 (2027-01-01):** Fixed singleplayer **Edit** world crash caused by storing raw unescaped JSON in `World.Config` (`flamingarrow.config`), which failed `StringAttribute.ToJsonToken()` → `JToken.Parse()` in `WorldConfig.loadFromSavegame()` on `1.22.8` and `1.23.0-rc.1`. Synced config is now Base64-encoded (with legacy raw-JSON read fallback) and automatically overwrites the old entry on world load.
+- **1.0.2 (2026-12-28):** Added Survival Handbook guide page; fixed right-hand held arrow particles; added exact 3D DDA in-flight water sweep so fast arrows extinguish passing through water; restricted open-fire bow-draw auto-ignition to exact `fire` blocks (ignoring cold firepits/`fireclay`/`firewood`); preserved invulnerability timers during bonus fire DoT ticks so consecutive lit arrow hits deal normal piercing damage.
+- **1.0.1 (2026-12-23):** Fixed Vintage Story `1.23.0-pre.3` hover crash (`TransitionableProperties` reflection); lowered default `RainExtinguishThreshold` to `0.1` so light rain extinguishes lit arrows; fixed dropped lit-to-unlit visual sync in water (`MarkPathDirty("itemstack")`).
+- **1.0.0 (2026-12-22):** Initial release with `straw`, `linen`+`fat`, and `resin` fuel-wrapped arrows, bow-draw auto-ignition, light emission, flammable block ignition, fire DoT, mob-embedded arrowheads, and charred arrowhead stubs.
+
+---
+
+*Built with LLM assistance (code and assets) and reviewed/tested by FNXR.*

@@ -1,4 +1,6 @@
+using System;
 using System.Reflection;
+using System.Text;
 using FlamingArrow.Config;
 using FlamingArrow.Domain;
 using FlamingArrow.Entities;
@@ -61,7 +63,7 @@ public sealed class FlamingArrowModSystem : ModSystem
     {
         base.StartServerSide(api);
         _sapi = api;
-        api.World.Config.SetString(SyncedConfigWorldKey, JsonConvert.SerializeObject(Config));
+        api.World.Config.SetString(SyncedConfigWorldKey, EncodeSyncedConfig(Config));
 
         _fireDotSystem = new FireDotSystem(api, Config);
         EntityFlamingArrow.RegisterBurnHook = _fireDotSystem.RegisterBurn;
@@ -107,7 +109,7 @@ public sealed class FlamingArrowModSystem : ModSystem
             string? synced = _api.World.Config.GetString(SyncedConfigWorldKey);
             if (!string.IsNullOrEmpty(synced) && !string.Equals(synced, _lastSyncedConfigJson, System.StringComparison.Ordinal))
             {
-                FlamingArrowConfig? parsed = JsonConvert.DeserializeObject<FlamingArrowConfig>(synced);
+                FlamingArrowConfig? parsed = DecodeSyncedConfig(synced);
                 if (parsed != null)
                 {
                     parsed.ValidateAndClamp(out _);
@@ -160,5 +162,36 @@ public sealed class FlamingArrowModSystem : ModSystem
         }
 
         Config = loaded;
+    }
+
+    // StringAttribute.ToJsonToken() in VS 1.22/1.23 does not escape double quotes, so raw JSON
+    // in World.Config breaks WorldConfig.loadFromSavegame() when editing a singleplayer save.
+    public static string EncodeSyncedConfig(FlamingArrowConfig config) =>
+        Convert.ToBase64String(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(config)));
+
+    public static FlamingArrowConfig? DecodeSyncedConfig(string synced)
+    {
+        if (string.IsNullOrWhiteSpace(synced))
+        {
+            return null;
+        }
+
+        try
+        {
+            string trimmed = synced.TrimStart();
+            string json = trimmed.StartsWith('{')
+                ? trimmed
+                : Encoding.UTF8.GetString(Convert.FromBase64String(trimmed));
+
+            return JsonConvert.DeserializeObject<FlamingArrowConfig>(json);
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 }

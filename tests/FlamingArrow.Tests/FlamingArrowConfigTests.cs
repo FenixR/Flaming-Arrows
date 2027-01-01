@@ -1,5 +1,9 @@
 using System.Collections.Generic;
 using FlamingArrow.Config;
+using FlamingArrow.Systems;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Vintagestory.API.Datastructures;
 using Xunit;
 
 namespace FlamingArrow.Tests;
@@ -92,5 +96,44 @@ public class FlamingArrowConfigTests
         Assert.Equal(0.05, cfg.GetFuel("straw").BurnHours);
         Assert.Equal(0.0f, cfg.GetFuel("straw").DotDamagePerSecond);
         Assert.Equal(3, warnings.Count);
+    }
+
+    [Fact]
+    public void SyncedConfig_EncodesSafelyForWorldConfigToJsonTokenAndRoundTrips()
+    {
+        var cfg = FlamingArrowConfig.CreateDefault();
+        cfg.AutoLightRadius = 3.5f;
+        cfg.AllowBlockIgnition = false;
+
+        string encoded = FlamingArrowModSystem.EncodeSyncedConfig(cfg);
+        Assert.DoesNotContain("\"", encoded);
+        Assert.DoesNotContain("\\", encoded);
+
+        var tree = new TreeAttribute();
+        tree.SetString("flamingarrow.config", encoded);
+        var parsedTree = JToken.Parse(tree.ToJsonToken());
+        Assert.Equal(encoded, parsedTree["flamingarrow.config"]?.Value<string>());
+
+        var decoded = FlamingArrowModSystem.DecodeSyncedConfig(encoded);
+        Assert.NotNull(decoded);
+        Assert.Equal(3.5f, decoded!.AutoLightRadius);
+        Assert.False(decoded.AllowBlockIgnition);
+        Assert.Equal(96.0, decoded.GetFuel("resin").BurnHours);
+    }
+
+    [Fact]
+    public void DecodeSyncedConfig_AcceptsLegacyRawJson_AndRejectsInvalidInput()
+    {
+        var cfg = FlamingArrowConfig.CreateDefault();
+        cfg.RainExtinguishThreshold = 0.2f;
+        string legacyJson = JsonConvert.SerializeObject(cfg);
+
+        var decoded = FlamingArrowModSystem.DecodeSyncedConfig(legacyJson);
+        Assert.NotNull(decoded);
+        Assert.Equal(0.2f, decoded!.RainExtinguishThreshold);
+
+        Assert.Null(FlamingArrowModSystem.DecodeSyncedConfig(""));
+        Assert.Null(FlamingArrowModSystem.DecodeSyncedConfig("not-valid-base64!!!"));
+        Assert.Null(FlamingArrowModSystem.DecodeSyncedConfig("{broken json"));
     }
 }

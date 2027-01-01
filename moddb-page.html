@@ -1,33 +1,33 @@
-<p><strong>Flaming Arrow</strong> adds craftable fuel-wrapped flaming arrows to Vintage Story. Light them from a firepit, torch, or campfire—or simply draw your bow near a fire—to shoot glowing arrows that illuminate caves, ignite firepits and flammable blocks, set enemies ablaze, and burn down into permanent charred arrowhead stubs.</p>
+<p><strong>Flaming Arrow</strong> adds craftable fuel-wrapped flaming arrows to Vintage Story. Wrap your flint or metal arrows in straw, oiled linen, or resin, light them from a firepit, torch, or campfire—or simply draw your bow next to a flame—and shoot glowing arrows that light up dark caves, spark campfires, set enemies ablaze, and burn down into recoverable charred stubs.</p>
 
-<p><em>Universal mod (required on server and client). Built for Vintage Story <strong>1.22.7</strong> and verified compatible with <strong>1.23.0-pre.3</strong>.</em></p>
+<p><em>Universal mod (install on both server and client for multiplayer). Supports Vintage Story <strong>1.22.8</strong> and <strong>1.23.0-rc.1</strong>.</em></p>
 
 <hr>
 
 <h2>Features</h2>
 <ul>
-  <li><strong>3 fuel tiers</strong> for all 10 flint and metal arrow types (<em>flint, copper, tin bronze, bismuth bronze, black bronze, gold, silver, iron, meteoric iron, steel</em>).</li>
-  <li><strong>Manual &amp; bow-draw ignition:</strong> Right-click a lit torch, firepit, or open fire with a wrapped arrow—or draw a bow with an offhand torch or near a fire source (2.5-block radius).</li>
-  <li><strong>Dynamic light &amp; particles:</strong> Lit arrows glow in hand, when dropped, in flight, and while stuck in surfaces with flame, smoke, and ember particles.</li>
-  <li><strong>Persistent burn timers &amp; charred stubs:</strong> Burn durations are anchored to the vanilla torch (48 in-game hours) and persist across inventory, pickups, and chunk reloads. Exhausted arrows leave behind a permanent charred half-shaft stub you can pick up to recover the vanilla arrowhead.</li>
-  <li><strong>Fire &amp; weather interactions:</strong> Water (including arrows shot straight through water) and sky-exposed rain extinguish lit arrows back to unlit. Lit impacts ignite firepits, pit kilns, campfires, wood, leaves, and tall grass—while respecting land claims and <code>allowFireSpread</code>.</li>
-  <li><strong>In-game Handbook guide:</strong> Includes a <em>Flaming Arrows</em> Survival Handbook page detailing crafting, fuel tiers, ignition, extinguishing, and arrowhead recovery.</li>
-  <li><strong>Enemy fire DoT &amp; embedded arrowheads:</strong> Preserves full vanilla piercing damage and ballistics while applying fuel-scaled fire damage over time. Surviving arrows stick into enemies (cannot be recovered as full arrows) and add their arrowhead to the creature's harvest/death loot pool.</li>
-  <li><strong>Gravity on support break:</strong> Stuck arrows fall when the block holding them is mined.</li>
+  <li><strong>Three fuel tiers:</strong> Wrap any of the 10 vanilla flint or metal arrows (<em>flint, copper, tin bronze, bismuth bronze, black bronze, gold, silver, iron, meteoric iron, steel</em>) in straw, oiled linen, or resin.</li>
+  <li><strong>Easy ignition:</strong> Hold a wrapped arrow and right-click a lit torch, firepit, or open fire to light it—or draw your bow while holding a lit torch in your offhand or standing close to a burning fire.</li>
+  <li><strong>Warm dynamic light:</strong> Lit arrows glow in your hand, in flight, on the ground, and stuck in walls with flickering flames, smoke, and embers.</li>
+  <li><strong>Lasting burn &amp; charred stubs:</strong> Burn times match or scale from a vanilla torch (48 in-game hours) and keep tracking even when stowed or left in caves. Once spent, a stuck arrow leaves behind a permanent charred stub you can pick up to reclaim its arrowhead.</li>
+  <li><strong>Fire, water &amp; weather:</strong> Shooting through water or leaving a lit arrow out in open-sky rain extinguishes it back into an unlit wrapped arrow (arrows under cover stay lit). Lit shots can start firepits, pit kilns, campfires, wood, leaves, and tall grass while respecting land claims and world fire-spread rules.</li>
+  <li><strong>Enemy burning &amp; loot recovery:</strong> Flaming arrows deal their full normal arrow damage plus bonus burning damage scaled by fuel tier. Arrows that survive hitting a creature stay embedded and return their arrowhead when you loot or harvest it.</li>
+  <li><strong>In-game Handbook guide:</strong> Open the <em>Flaming Arrows</em> page in the Survival Handbook anytime for recipes, fuel comparisons, ignition tips, and recovery rules.</li>
+  <li><strong>Natural physics:</strong> Arrows stuck in a block fall when you break that block.</li>
 </ul>
 
-<h2>Fuel Tiers &amp; Crafting Recipes</h2>
+<h2>Fuel Tiers &amp; Crafting</h2>
 <p>All recipes are <strong>shapeless</strong> in the crafting grid. <em>(Crude, erel, bone, and obsidian arrows are excluded.)</em></p>
 
 <table border="1" cellpadding="6" cellspacing="0">
   <thead>
     <tr>
       <th>Fuel Tier</th>
-      <th>Shapeless Recipe</th>
-      <th>Output</th>
+      <th>Ingredients (Shapeless)</th>
+      <th>Makes</th>
       <th>Burn Time</th>
       <th>Light (Stuck / Held)</th>
-      <th>Enemy Fire DoT</th>
+      <th>Fire Damage Over Time</th>
     </tr>
   </thead>
   <tbody>
@@ -35,65 +35,64 @@
       <td><strong>Straw</strong></td>
       <td>1× Arrow + 1× Dry Grass</td>
       <td>1× Straw-wrapped Arrow</td>
-      <td>24 in-game hrs (0.5× torch)</td>
+      <td>24 in-game hrs (half a torch)</td>
       <td>12 / 8</td>
-      <td>1.0 DPS for 4 s</td>
+      <td>1 damage/sec for 4 sec</td>
     </tr>
     <tr>
       <td><strong>Oiled Linen</strong></td>
       <td>4× Matching Arrows + 1× Cloth + 1× Fat</td>
       <td>4× Oiled-linen Arrow</td>
-      <td>48 in-game hrs (1.0× torch)</td>
+      <td>48 in-game hrs (same as a torch)</td>
       <td>14 / 10</td>
-      <td>1.5 DPS for 8 s</td>
+      <td>1.5 damage/sec for 8 sec</td>
     </tr>
     <tr>
       <td><strong>Resin</strong></td>
       <td>1× Arrow + 1× Resin</td>
       <td>1× Resin-pitched Arrow</td>
-      <td>96 in-game hrs (2.0× torch)</td>
+      <td>96 in-game hrs (double a torch)</td>
       <td>15 / 11</td>
-      <td>2.25 DPS for 14 s</td>
+      <td>2.25 damage/sec for 14 sec</td>
     </tr>
   </tbody>
 </table>
 
-<h2>How It Works</h2>
+<h2>Good to Know</h2>
 <ul>
-  <li><strong>Before shooting:</strong> Held lit arrows emit dimmer light than a torch and never act as an open-fire source to ignite blocks. Burn time continues ticking while held or stored in your inventory.</li>
-  <li><strong>In caves &amp; builds:</strong> Lit stuck arrows never despawn while burning. When extinguished by water or rain, they revert to unlit arrows with a standard 600-second despawn timer.</li>
-  <li><strong>Against enemies:</strong> Applying fire DoT upgrades weaker burns instead of overwriting stronger ones (resin's 14 s burn stays lit past vanilla's 12 s fire timeout).</li>
-  <li><strong>Claim &amp; world safety:</strong> Igniting firepits/pit kilns requires <code>Use</code> claim permission; igniting flammable blocks requires <code>BuildOrBreak</code> permission and <code>allowFireSpread</code> enabled.</li>
-</ul>
-
-<h2>Configuration</h2>
-<p>The server generates <code>ModConfig/flamingarrow.json</code> on first start and syncs settings to clients automatically. All values are clamped to safe bounds.</p>
-<ul>
-  <li><code>Fuels.{straw,linen,resin}</code> — <code>BurnHours</code>, <code>LightHsv</code>, <code>HeldLightHsv</code>, <code>DotDurationSeconds</code>, and <code>DotDamagePerSecond</code>.</li>
-  <li><code>AutoLightRadius</code> (default <code>2.5</code>, range <code>0.5–8.0</code>) — Distance from a fire source to auto-light arrows while drawing a bow.</li>
-  <li><code>RainExtinguishThreshold</code> (default <code>0.1</code>, range <code>0.05–1.0</code>) — Precipitation threshold (<code>0.0–0.5</code> scale) to extinguish sky-exposed arrows.</li>
-  <li><code>EnableBowDrawAutoLight</code> (default <code>true</code>) — Toggle automatic bow-draw ignition.</li>
-  <li><code>AllowIgnitableBlockLighting</code> (default <code>true</code>) — Toggle lighting firepits, pit kilns, and campfires.</li>
-  <li><code>AllowBlockIgnition</code> (default <code>true</code>) — Toggle igniting flammable world blocks.</li>
+  <li><strong>Carrying lit arrows:</strong> Held lit arrows glow more softly than a torch and will not accidentally light blocks around you. Their fuel keeps burning while held or carried in your inventory.</li>
+  <li><strong>Marking caves &amp; paths:</strong> Lit stuck arrows never despawn while burning. If rain or water puts them out, they revert to unlit arrows and follow normal arrow despawn rules.</li>
+  <li><strong>Stronger burns win:</strong> Hitting a burning enemy with a stronger fuel upgrades the burn instead of shortening it (resin keeps burning for a full 14 seconds).</li>
+  <li><strong>Claim protection:</strong> Lighting firepits or pit kilns respects player use permissions, and setting blocks alight respects build permissions and your world's fire-spread setting.</li>
+  <li><strong>Server customization:</strong> Server owners can tune burn durations, brightness, burning damage, bow auto-light range, rain extinguishing sensitivity, and fire-lighting toggles. See the GitHub repository for configuration details.</li>
 </ul>
 
 <h2>Installation</h2>
 <ol>
   <li>Download the mod <code>.zip</code> file.</li>
-  <li>Place it into your Vintage Story <code>Mods</code> folder (do not extract it).</li>
-  <li>Enable <strong>Flaming Arrow</strong> in the Mod Manager. For multiplayer, install it on both server and client.</li>
+  <li>Drop it straight into your Vintage Story <code>Mods</code> folder (do not unzip it).</li>
+  <li>Enable <strong>Flaming Arrow</strong> in the Mod Manager. For multiplayer, make sure both server and client have it installed.</li>
 </ol>
 
 <h2>Compatibility</h2>
 <ul>
-  <li><strong>Vintage Story 1.22.7</strong> (primary target) &amp; <strong>1.23.0-pre.3</strong> (verified clean).</li>
-  <li>Uses a single minimal Harmony postfix on <code>ItemBow.OnHeldInteractStep</code> (unpatched cleanly on unload).</li>
-  <li>No custom UI windows, no custom bows, and no extra arrowhead items—charred stubs return standard vanilla arrowheads.</li>
+  <li>Works on <strong>Vintage Story 1.22.8</strong> and <strong>1.23.0-rc.1</strong> with a single download.</li>
+  <li>Uses standard vanilla bows, arrow crafting, and arrowheads—no extra bows, custom menus, or duplicate arrowhead items to clutter your inventory.</li>
 </ul>
 
 <h2>Source &amp; License</h2>
-<p>Source code and issue tracker: <a href="https://github.com/FenixR/Flaming-Arrows">github.com/FenixR/Flaming-Arrows</a></p>
+<p>Source code, configuration reference, and issue tracker: <a href="https://github.com/FenixR/Flaming-Arrows">github.com/FenixR/Flaming-Arrows</a></p>
 <ul>
-  <li><strong>Code:</strong> GNU LGPL v3 (<code>LICENSE-GPL.txt</code> / <code>LICENSE-LGPL.txt</code>)</li>
-  <li><strong>Assets:</strong> CC BY-NC-SA 4.0 (<code>LICENSE_ASSETS_CC4.0.txt</code>)</li>
+  <li><strong>Code:</strong> GNU LGPL v3</li>
+  <li><strong>Assets:</strong> CC BY-NC-SA 4.0</li>
 </ul>
+
+<h2>Change Log</h2>
+<ul>
+  <li><strong>1.0.3 (2027-01-01):</strong> Fixed a crash when clicking <strong>Edit</strong> on a singleplayer savegame after playing with the mod. Existing saves automatically repair themselves the next time you load them.</li>
+  <li><strong>1.0.2 (2026-12-28):</strong> Added the in-game <em>Flaming Arrows</em> Survival Handbook guide; fixed flame particles on right-hand held arrows; fast arrows now extinguish when flying straight through water; cold firepits and firewood no longer auto-light arrows when drawing a bow; fixed follow-up lit arrow shots so they always deal full arrow damage while an enemy is burning.</li>
+  <li><strong>1.0.1 (2026-12-23):</strong> Added Vintage Story 1.23 compatibility; light rain now extinguishes exposed lit arrows; dropped arrows now switch visually from lit to unlit right away when hitting water.</li>
+  <li><strong>1.0.0 (2026-12-22):</strong> Initial release with straw, oiled linen, and resin flaming arrows, bow-draw auto-ignition, dynamic light, flammable block ignition, fire damage over time, arrowhead recovery from creatures, and charred arrowhead stubs.</li>
+</ul>
+
+<p><em>Built with LLM assistance (code and assets) and reviewed/tested by FNXR.</em></p>
