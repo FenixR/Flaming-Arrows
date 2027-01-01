@@ -13,18 +13,26 @@ Run during `/update-context` Step 20 before committing `chore/update-context`. D
 
 1. **Public Doc, Version, Change Log & LLM Disclaimer Sync**
    - Verify `modinfo.json`, `README.md`, and `moddb-page.html` agree on: version, `RainExtinguishThreshold`, unit test count, and Survival Handbook section.
-   - Ensure both `README.md` and `moddb-page.html` end with a concise **Change Log** summarizing recent releases.
+   - **Change Log updates on every merge to `dev`:** Ensure both `README.md` and `moddb-page.html` end with an updated, concise **Change Log** summarizing recent releases/unreleased changes (keep `moddb-page.html` strictly non-technical and player-facing).
+   - **Squash unreleased versions:** When preparing a public release after one or more local-only/unpushed/untagged versions, squash all unreleased entries since the last published tag into the single release entry so public notes match actual tagged releases.
+   - **Per-version `moddb/changelogs/v<version>.html` (gitignored):** Write a standalone ready-to-paste `moddb/changelogs/v<version>.html` matching the squashed release entry of `moddb-page.html` (`moddb/changelogs/` is gitignored).
    - Ensure both `README.md` and `moddb-page.html` include the **LLM disclaimer** matching current asset authorship:
      - *Code + assets created/modified by LLM:* `Built with LLM assistance (code and assets) and reviewed/tested by FNXR.`
      - *LLM assets modified by FNXR:* `Built with LLM assistance (code; assets initially LLM-generated and modified by FNXR) and reviewed/tested by FNXR.`
      - *Assets made solely by FNXR:* `Built with LLM assistance (code only; all assets created by FNXR) and reviewed/tested by FNXR.`
+   - **Full `SPECS.md` Audit (on every merge to `dev`):** Check every section of `SPECS.md` (header/version, stack, requirements/`BR-*`, known pitfalls, changelog) against the full codebase — not just the latest feature — and report/apply any drift via the `specs` skill before closing out. Never silently edit `SPECS.md` without user approval.
 
 2. **ModDB Diff (Read-Only)**
-   - Fetch `https://mods.vintagestory.at/flamingarrow` (or ask the user if the link changes/is unavailable) and diff the live version, description, Change Log, and supported game tags against local `moddb-page.html` and `modinfo.json`. Report any drift concisely; never auto-upload.
+   - Fetch the live ModDB page directly via `Invoke-WebRequest -Uri 'https://mods.vintagestory.at/flamingarrow' -UseBasicParsing -TimeoutSec 15` and save to `temp/moddb-live.html` (UTF-8 no-BOM). Only fall back to `search_web` (`flamingarrow`, domain `mods.vintagestory.at`) if HTTP fails.
+   - Extract the live version, description, Change Log, and supported game tags from `temp/moddb-live.html` and diff against local `moddb-page.html` and `modinfo.json`. Report any drift concisely; never auto-upload.
 
-3. **Public Privacy Audit**
-   - Search tracked/public files (`README.md`, `moddb-page.html`, `modinfo.json`, `SPECS.md`, `assets/`, `src/`) for personal real names or emails — public metadata must use `FNXR`.
-   - Confirm `docs/` is gitignored and `moddb-page.html` remains at repo root.
+3. **Public Privacy, ToS & Leak Audit**
+   - Search tracked/public files (`README.md`, `moddb-page.html`, `modinfo.json`, `SPECS.md`, `assets/`, `src/`) for:
+     - Personal real names or emails (public metadata must use `FNXR` and noreply email).
+     - Hardcoded local drive paths (e.g., `L:\`, `S:\`).
+     - Internal/personal workflow tool names (`ub-mode`, `crapper`, `dryer`, `mutator`, `serena`, `obsidian`, `caveman`, `ponytail`).
+     - Redistributed game binaries (`VintagestoryAPI.dll`, `Vintagestory*.exe`), vanilla assets, or raw decompiled code.
+   - Confirm `docs/` and `moddb/changelogs/` are gitignored and `moddb-page.html` remains at repo root.
 
 4. **Release Zip & Supported Game `Data\Mods` Sync**
    - Verify `Releases/flamingarrow_<version>.zip` exists and is cleanly packaged from `bin\Release` (never raw `vs_package_mod` at repo root, which sweeps `.repowise/`, `graphify-out/`, and `Releases/`). Build it cleanly if missing.

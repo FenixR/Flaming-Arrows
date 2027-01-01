@@ -53,6 +53,7 @@ coverage/
 temp/
 logs/
 reports/
+moddb/changelogs/
 
 # Local dev launchers
 runmoddedgame*.ps1
