@@ -10,10 +10,12 @@ Last updated: `2026-12-31` (`feature/ingame-xunit-tests`, `1.23.0-rc.1` verified
 | In-game xUnit (`rc123`, `server`) | `$env:VSMOD_RUN_INGAME_TESTS='1'; $env:VSMOD_TEST_VERSION='rc123'; dotnet test --filter "Category=InGame"` | **4/4 passed** (`624 ms` test / `34s` total) |
 | Debug build | `dotnet build FlamingArrow.csproj -c Debug` | **0 warnings, 0 errors** |
 | Release build | `dotnet build FlamingArrow.csproj -c Release` | **0 warnings, 0 errors** (`1.22.7`) |
-| Porting audit (`1.22.8 -> 1.23.0-rc.1`) | `vs_diff_versions` (`stable122` -> `rc123`) | **0 errors, 28 warnings** (`PORT-123-SHAPE-SHADE-FALSE` — visual brightness check pending) |
+| Porting audit (`1.22.8 -> 1.23.0-rc.1`) | `vs_diff_versions` (`stable122` -> `rc123`) | **0 errors, 28 warnings** (`PORT-123-SHAPE-SHADE-FALSE` — visually verified in `rc123` sunset/daylight/midnight shots; balanced glow, not washed out) |
 | Mod validation (`rc123`) | `vs_validate_mod` (`rc123`, `buildCode: true`) | **PASS** (`0` errors; `6` `MOD-STRAY-SCRIPT` dev launcher warnings, excluded from zip) |
 | Smoke test (`1.23.0-rc.1`, `server`) | `vs_run_smoke_test` (`rc123`, `mode: server`) | **PASS** (`0` target errors/warnings, `0` background errors/warnings, `0` crashes, `21.27s`) |
 | Smoke test (`1.23.0-rc.1`, `client`) | `vs_run_smoke_test` (`rc123`, `mode: client`) | **PASS** (`0` target errors/warnings, `0` background errors/warnings, `0` crashes, `37.39s`) |
+| Live debug session (`1.23.0-rc.1`, `client`) | `vs_debug_session` `dbg_20270101_033900_09d100` (`worldName: flamingarrow-moddb`) | **PASS** (`0` crashes, `0` target errors, `0` background errors; handbook shot captured) |
+| Live debug session (`1.23.0-rc.1`, `multiplayer`) | `vs_debug_session` `dbg_20270101_034057_440fad` (`worldName: flamingarrow-moddb`) | **PASS** (`0` crashes, `0` target errors, `0` background errors on both server & client; `MODDB/TITLE.png` `480x480` + sunset/night/daylight UI-hidden shots captured) |
 | Zip smoke test (`1.22.7`) | `vs_run_smoke_test` on `Releases/flamingarrow_1.0.2.zip` (`stable122`) | **PASS** (`0` target errors, `0` target warnings, `0` background errors, `0` crashes) |
 | Zip smoke test (`1.23.0-pre.3`) | `vs_run_smoke_test` on `Releases/flamingarrow_1.0.2.zip` (`pre123`) | **PASS** (`0` target errors, `0` target warnings, `0` background errors, `68` vanilla warnings, `0` crashes) |
 | UB-mode (`dryer` / `crapper` / `mutator`) | Sequential run on `EntityFlamingArrow.cs`, `FireDotSystem.cs`, `IgnitionSourceDetector.cs`, `FlamingArrowClientModSystem.cs` | `dryer`: **0 duplicates**; `crapper`/`mutator`: 0% / `Uncovered` (no `.sln` with `coverlet.collector` yet) |
