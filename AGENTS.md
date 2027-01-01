@@ -1,13 +1,13 @@
 # FlamingArrow — Project Instructions
 
-Vintage Story mod (`flamingarrow`, namespace `FlamingArrow`, author `FNXR`) adding craftable fuel-wrapped flaming arrows (`straw`, `linen`, `resin`). Release: `v1.0.2` (`main @ 655ccc0`, PR #3).
+Vintage Story mod (`flamingarrow`, namespace `FlamingArrow`, author `FNXR`) adding craftable fuel-wrapped flaming arrows (`straw`, `linen`, `resin`). Release: `v1.0.2` (`main @ 9e281eb`, PR #3).
 
-Last update-context: 26-12-28 16:48
+Last update-context: 26-12-31 23:54
 
 ## Stack & Layout
-- **Runtime:** Vintage Story `1.22.7` (`stable122`, `L:\Vintage Story\Vintagestory1.22`), `.NET 10.0` (`net10.0`), `0Harmony`, `xUnit` (84 tests). Single universal DLL verified on `1.23.0-pre.3` (`pre123`, `L:\Vintage Story\VintagestoryPre1.23.0`).
+- **Runtime:** Vintage Story `1.22.8` (`stable122`, `L:\Vintage Story\Vintagestory1.22`), `.NET 10.0` (`net10.0`), `0Harmony`, `xUnit` (`84` unit + `4` opt-in `InGame` tests). Single universal DLL verified on `1.23.0-rc.1` (`rc123`, `L:\Vintage Story\VintageStory1.23`).
 - **License:** Split — GNU LGPL v3 (code) / CC BY-NC-SA 4.0 (assets). Repo: `FenixR/Flaming-Arrows`.
-- **Folders:** `src/` (`Config/`, `Domain/`, `Items/`, `Entities/`, `Systems/`), `assets/flamingarrow/` (`config/handbook/`, `itemtypes/`, `entities/`, `shapes/`, `recipes/`, `lang/`), `tests/FlamingArrow.Tests/`.
+- **Folders:** `src/` (`Config/`, `Domain/`, `Items/`, `Entities/`, `Systems/`), `assets/flamingarrow/` (`config/handbook/`, `itemtypes/`, `entities/`, `shapes/`, `recipes/`, `lang/`), `tests/FlamingArrow.Tests/` (`InGame/` opt-in suite on `feature/ingame-xunit-tests`).
 - **Launchers:** `runmoddedgame.ps1` (stages `bin\Debug` into `temp\dev-mods\flamingarrow`), `runmoddedgame122.ps1`, `runmoddedgame123.ps1`.
 - **Discovery:** Repowise (`.repowise/`) & Graphify (`graphify-out/graph.json`) with git hooks.
 
@@ -30,10 +30,10 @@ Last update-context: 26-12-28 16:48
 - **Vanilla APIs:** Inspect live with `vsmodtoolkit` (`vs_search_assets`, `vs_read_asset`, `vs_search_api`, `vs_decompile_type`).
 
 ## Commands
-- `dotnet test tests/FlamingArrow.Tests/FlamingArrow.Tests.csproj`
+- `dotnet test tests/FlamingArrow.Tests/FlamingArrow.Tests.csproj` (set `VSMOD_RUN_INGAME_TESTS=1` for live `Category=InGame`)
 - `dotnet build FlamingArrow.csproj -c Release`
-- `vs_validate_mod` / `vs_run_smoke_test` (`version: "stable122"` / `"pre123"`, `buildCode: true`)
-- `vs_debug_session` (`mode: "client"` / `"multiplayer"`, `version: "pre123"`, `buildCode: true`)
+- `vs_validate_mod` / `vs_run_smoke_test` (`version: "stable122"` / `"rc123"`, `buildCode: true`)
+- `vs_debug_session` (`mode: "client"` / `"multiplayer"`, `version: "rc123"`, `buildCode: true`)
 
 ## References
 - **Spec & Docs:** [SPECS.md](SPECS.md) (`Status: Approved`), [README.md](README.md), [moddb-page.html](moddb-page.html), [ManualTesting.md](ManualTesting.md), [TestResults.MD](TestResults.MD)

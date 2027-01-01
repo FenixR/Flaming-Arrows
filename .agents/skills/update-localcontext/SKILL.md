@@ -30,7 +30,7 @@ Run during `/update-context` Step 20 before committing `chore/update-context`. D
    - Verify `Releases/flamingarrow_<version>.zip` exists and is cleanly packaged from `bin\Release` (never raw `vs_package_mod` at repo root, which sweeps `.repowise/`, `graphify-out/`, and `Releases/`). Build it cleanly if missing.
    - For each supported local VS install:
      - `L:\Vintage Story\Vintagestory1.22\Data\Mods`
-     - `L:\Vintage Story\VintagestoryPre1.23.0\Data\Mods`
+     - `L:\Vintage Story\VintageStory1.23\Data\Mods`
      Ensure `Data\Mods` exists, remove older `flamingarrow_*.zip` / `flamingarrow_*.zipdisabled` files, and copy `Releases/flamingarrow_<version>.zip`.
 
 5. **GitHub Configuration & Security Check (Read-Only)**

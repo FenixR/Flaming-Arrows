@@ -3,7 +3,7 @@
 - **Mod Name:** Flaming Arrow
 - **Mod ID:** `flamingarrow`
 - **C# Namespace:** `FlamingArrow`
-- **Target Runtime:** Vintage Story `1.22.7` (`net10.0`); single universal DLL verified on `1.23.0-pre.3`
+- **Target Runtime:** Vintage Story `1.22.8` (`net10.0`); single universal DLL verified on `1.23.0-rc.1`
 - **Selected Approach:** **Approach A** — Custom `EntityFlamingArrow` + `flamingarrow:arrow-*` Items + 1 Minimal Harmony Hook
 - **Status:** Approved
 
@@ -58,7 +58,7 @@ The following are explicitly **OUT OF SCOPE** and MUST NOT be implemented:
 ## Stack & Architecture
 
 - **Language / Runtime:** C# (`.NET 10.0`), `0Harmony`, `Newtonsoft.Json`, `xUnit` (pure-logic unit tests).
-- **Target Game:** Vintage Story `1.22.7` (`net10.0`), single universal DLL verified on `1.23.0-pre.3`.
+- **Target Game:** Vintage Story `1.22.8` (`net10.0`), single universal DLL verified on `1.23.0-rc.1`.
 
 ### Directory Layout `[Current]`
 
